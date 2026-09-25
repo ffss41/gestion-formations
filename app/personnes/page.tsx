@@ -60,7 +60,9 @@ export default async function PersonnesPage({
           <tbody>
             {personnes.map((p) => (
               <tr key={p.id} className="border-b">
-                <td className="p-2 font-medium">{p.nom}</td>
+                <td className="p-2 font-medium">
+                  <Link href={`/personnes/${p.id}`} className="underline">{p.nom}</Link>
+                </td>
                 <td className="p-2">{p.prenom}</td>
                 <td className="p-2">{dateFr(p.date_naissance)}</td>
                 <td className="p-2">{p.email ?? "—"}</td>
