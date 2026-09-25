@@ -39,6 +39,7 @@ export default async function SessionsPage({
       <Link href={passees ? "/sessions" : "/sessions?passees=1"} className="text-sm underline">
         {passees ? "Voir les sessions à venir" : "Voir les sessions passées"}
       </Link>
+      <Link href="/sessions/calendrier" className="ml-4 text-sm underline">Calendrier</Link>
 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full border-collapse text-sm">
