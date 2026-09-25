@@ -19,6 +19,7 @@ export default async function Accueil() {
       <h1 className="text-2xl font-semibold">Gestion des formations — FFSS 41</h1>
       <p>Connecté en tant que {user.email}</p>
       <Link href="/catalogue" className="underline">Catalogue des formations</Link>
+      <Link href="/personnes" className="underline">Personnes</Link>
       <form action={seDeconnecter}>
         <button className="rounded border px-3 py-2">Se déconnecter</button>
       </form>
