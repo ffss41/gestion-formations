@@ -33,6 +33,7 @@ export default async function ModifierFormation({
         duree_heures: nombreOuVide(formData.get("duree_heures")),
         places_min: nombreOuVide(formData.get("places_min")),
         places_max: nombreOuVide(formData.get("places_max")),
+        stagiaires_par_formateur: nombreOuVide(formData.get("stagiaires_par_formateur")),
         frequence_fc_mois: nombreOuVide(formData.get("frequence_fc_mois")),
         actif: formData.get("actif") === "on",
       })
@@ -68,6 +69,11 @@ export default async function ModifierFormation({
             <span className="text-sm">Places maximum</span>
             <input name="places_max" type="number" min="0"
               defaultValue={f.places_max ?? ""} className={champ} />
+          </label>
+          <label className="block">
+            <span className="text-sm">Stagiaires maximum par formateur</span>
+            <input name="stagiaires_par_formateur" type="number" min="1"
+              defaultValue={f.stagiaires_par_formateur ?? ""} className={champ} />
           </label>
         </div>
         <label className="block">
