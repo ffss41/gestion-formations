@@ -69,7 +69,9 @@ export default async function SessionsPage({
                     {dateFr(s.date_debut)}
                     {s.date_fin !== s.date_debut && ` → ${dateFr(s.date_fin)}`}
                   </td>
-                  <td className="p-2 font-medium">{s.types_formation?.code}</td>
+                  <td className="p-2 font-medium">
+                    <Link href={`/sessions/${s.id}`} className="underline">{s.types_formation?.code}</Link>
+                  </td>
                   <td className="p-2">{s.lieu ?? "—"}</td>
                   <td className="p-2">{nbFormateurs}</td>
                   <td className={`p-2 ${depasse ? "font-semibold text-red-600" : ""}`}>

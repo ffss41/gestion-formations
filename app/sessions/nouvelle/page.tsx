@@ -24,7 +24,7 @@ export default async function NouvelleSession({
     "use server";
     const supabase = await createClient();
     const limite = texteOuVide(formData.get("limite_salle"));
-    const { error } = await supabase.from("sessions").insert({
+    const { data: creee, error } = await supabase.from("sessions").insert({
       type_formation_id: String(formData.get("type_formation_id")),
       date_debut: String(formData.get("date_debut")),
       date_fin: String(formData.get("date_fin")),
@@ -32,11 +32,11 @@ export default async function NouvelleSession({
       lieu: texteOuVide(formData.get("lieu")),
       limite_salle: limite ? Number(limite) : null,
       notes: texteOuVide(formData.get("notes")),
-    });
+     }).select("id").single();
     // 23514 = une règle de la base a été violée (fin avant début)
     if (error?.code === "23514") redirect("/sessions/nouvelle?erreur=dates");
     if (error) throw new Error(error.message);
-    redirect("/sessions");
+   redirect(`/sessions/${creee!.id}`);
   }
 
   const champ = "w-full rounded border px-3 py-2";
