@@ -20,6 +20,7 @@ export default async function Accueil() {
       <p>Connecté en tant que {user.email}</p>
       <Link href="/catalogue" className="underline">Catalogue des formations</Link>
       <Link href="/personnes" className="underline">Personnes</Link>
+      <Link href="/sessions" className="underline">Sessions</Link>
       <form action={seDeconnecter}>
         <button className="rounded border px-3 py-2">Se déconnecter</button>
       </form>
