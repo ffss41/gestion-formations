@@ -1,30 +1,25 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-
-const STATUTS_EVAL: Record<string, string> = {
-  non_vu: "—",
-  en_cours: "En cours",
-  acquis: "Acquis",
-  a_retravailler: "À retravailler",
-};
-
-const COULEURS: Record<string, string> = {
-  non_vu: "",
-  en_cours: "bg-amber-100 text-amber-900",
-  acquis: "bg-green-100 text-green-900",
-  a_retravailler: "bg-red-100 text-red-900",
-};
+import {
+  STATUTS_EVAL,
+  COULEURS,
+  chargerReferentiel,
+  statutCompetence,
+  statutChapitre,
+  type Statut,
+} from "@/lib/referentiel";
 
 export default async function Grille({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ok?: string }>;
+  searchParams: Promise<{ onglet?: string; ok?: string }>;
 }) {
   const { id } = await params;
-  const { ok } = await searchParams;
+  const { onglet, ok } = await searchParams;
   const supabase = await createClient();
 
   const { data: s } = await supabase
@@ -34,13 +29,11 @@ export default async function Grille({
     .single();
   if (!s) notFound();
 
-  const { data: competencesData } = await supabase
-    .from("competences")
-    .select("id, libelle")
-    .eq("type_formation_id", s.type_formation_id)
-    .order("ordre")
-    .order("libelle");
-  const competences = competencesData ?? [];
+  const chapitres = await chargerReferentiel(supabase, s.type_formation_id);
+  const chapitreActif = chapitres.find((ch) => ch.id === onglet) ?? null;
+  const idsObjectifs = chapitres.flatMap((ch) =>
+    ch.competences.flatMap((co) => co.objectifs.map((ob) => ob.id))
+  );
 
   const { data: inscriptions } = await supabase
     .from("inscriptions")
@@ -53,18 +46,22 @@ export default async function Grille({
     )
   );
   const ids = stagiaires.map((i: any) => i.id);
-  const idsCompetences = competences.map((c) => c.id);
 
   const { data: evaluations } = ids.length
     ? await supabase
         .from("evaluations")
-        .select("inscription_id, competence_id, statut")
+        .select("inscription_id, objectif_id, statut")
         .in("inscription_id", ids)
     : { data: [] };
 
   const etat = new Map(
-    (evaluations ?? []).map((e: any) => [`${e.inscription_id}__${e.competence_id}`, e.statut])
+    (evaluations ?? []).map((e: any) => [`${e.inscription_id}__${e.objectif_id}`, e.statut])
   );
+  const statutDe = (inscriptionId: string) => (objectifId: string): Statut =>
+    (etat.get(`${inscriptionId}__${objectifId}`) ?? "non_vu") as Statut;
+
+  const base = `/sessions/${id}/grille`;
+  const pageActuelle = chapitreActif ? `${base}?onglet=${chapitreActif.id}` : base;
 
   // --- Action : n'enregistre que les cases modifiées ---
 
@@ -75,37 +72,50 @@ export default async function Grille({
     const { data: actuelles } = ids.length
       ? await supabase
           .from("evaluations")
-          .select("inscription_id, competence_id, statut")
+          .select("inscription_id, objectif_id, statut")
           .in("inscription_id", ids)
       : { data: [] };
     const avant = new Map(
-      (actuelles ?? []).map((e: any) => [`${e.inscription_id}__${e.competence_id}`, e.statut])
+      (actuelles ?? []).map((e: any) => [`${e.inscription_id}__${e.objectif_id}`, e.statut])
     );
 
-    const modifications: { inscription_id: string; competence_id: string; statut: string }[] = [];
+    const modifications: { inscription_id: string; objectif_id: string; statut: string }[] = [];
     for (const [cle, valeur] of formData.entries()) {
       if (!cle.startsWith("eval__")) continue;
-      const [, inscriptionId, competenceId] = cle.split("__");
-      if (!ids.includes(inscriptionId) || !idsCompetences.includes(competenceId)) continue;
+      const [, inscriptionId, objectifId] = cle.split("__");
+      if (!ids.includes(inscriptionId) || !idsObjectifs.includes(objectifId)) continue;
       const statut = String(valeur);
-      const precedent = avant.get(`${inscriptionId}__${competenceId}`) ?? "non_vu";
+      const precedent = avant.get(`${inscriptionId}__${objectifId}`) ?? "non_vu";
       if (statut !== precedent) {
-        modifications.push({ inscription_id: inscriptionId, competence_id: competenceId, statut });
+        modifications.push({ inscription_id: inscriptionId, objectif_id: objectifId, statut });
       }
     }
 
     if (modifications.length > 0) {
       const { error } = await supabase
         .from("evaluations")
-        .upsert(modifications, { onConflict: "inscription_id,competence_id" });
+        .upsert(modifications, { onConflict: "inscription_id,objectif_id" });
       if (error) throw new Error(error.message);
     }
-    redirect(`/sessions/${id}/grille?ok=${modifications.length}`);
+    redirect(`${pageActuelle}${chapitreActif ? "&" : "?"}ok=${modifications.length}`);
   }
+
+  // --- Petits morceaux d'interface ---
+
+  const badge = (statut: Statut) => (
+    <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs ${COULEURS[statut] || "border"}`}>
+      {STATUTS_EVAL[statut]}
+    </span>
+  );
+
+  const styleOnglet = (actif: boolean) =>
+    `shrink-0 rounded px-3 py-2 text-sm ${actif ? "bg-blue-700 text-white" : "border"}`;
+
+  const colonneNom = "sticky left-0 z-10 whitespace-nowrap bg-[var(--background)] p-2 text-left";
 
   const boutonEnregistrer = (
     <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
-      Enregistrer la grille
+      Enregistrer
     </button>
   );
 
@@ -113,75 +123,159 @@ export default async function Grille({
     <main className="p-6">
       <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
       <h1 className="my-4 text-2xl font-semibold">
-        Grille de compétences — {(s as any).types_formation?.code}
+        Suivi pédagogique — {(s as any).types_formation?.code}
       </h1>
 
-      {ok !== undefined && (
-        <p className="mb-4 text-sm text-green-600">{ok} modification(s) enregistrée(s).</p>
-      )}
-
-      {competences.length === 0 ? (
+      {chapitres.length === 0 ? (
         <p className="text-sm">
-          Aucune compétence définie pour cette formation.{" "}
-          <Link href={`/catalogue/${s.type_formation_id}/competences`} className="underline">
-            Les ajouter dans le catalogue
+          Le référentiel de cette formation est vide.{" "}
+          <Link href={`/catalogue/${s.type_formation_id}/referentiel`} className="underline">
+            Le compléter dans le catalogue
           </Link>
         </p>
       ) : stagiaires.length === 0 ? (
         <p className="text-sm opacity-70">Aucun stagiaire inscrit.</p>
       ) : (
-        <form action={enregistrer} className="space-y-4">
-          {boutonEnregistrer}
-          <div className="overflow-x-auto rounded border">
-            <table className="border-collapse text-sm">
-              <thead>
-                <tr className="border-b">
-                  <th className="sticky left-0 bg-[var(--background)] p-2 text-left">Stagiaire</th>
-                  <th className="p-2 text-left">Acquis</th>
-                  {competences.map((c, index) => (
-                    <th key={c.id} className="min-w-28 p-2 text-left align-bottom text-xs font-medium">
-                      {index + 1}. {c.libelle}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {stagiaires.map((i: any) => {
-                  const nbAcquis = competences.filter(
-                    (c) => etat.get(`${i.id}__${c.id}`) === "acquis"
-                  ).length;
-                  return (
-                    <tr key={i.id} className="border-b">
-                      <td className="sticky left-0 whitespace-nowrap bg-[var(--background)] p-2 font-medium">
-                        {i.personnes?.nom} {i.personnes?.prenom}
-                      </td>
-                      <td className="whitespace-nowrap p-2">
-                        {nbAcquis} / {competences.length}
-                      </td>
-                      {competences.map((c) => {
-                        const statut = etat.get(`${i.id}__${c.id}`) ?? "non_vu";
-                        return (
-                          <td key={c.id} className="p-1">
-                            <select
-                              name={`eval__${i.id}__${c.id}`}
-                              defaultValue={statut}
-                              className={`w-full rounded border px-1 py-1 text-xs ${COULEURS[statut]}`}
-                            >
-                              {Object.entries(STATUTS_EVAL).map(([valeur, libelle]) => (
-                                <option key={valeur} value={valeur}>{libelle}</option>
-                              ))}
-                            </select>
-                          </td>
-                        );
-                      })}
+        <>
+          {/* Onglets */}
+          <nav className="mb-4 flex gap-2 overflow-x-auto pb-1">
+            <Link href={base} className={styleOnglet(!chapitreActif)}>Récapitulatif</Link>
+            {chapitres.map((ch) => (
+              <Link key={ch.id} href={`${base}?onglet=${ch.id}`} className={styleOnglet(ch.id === chapitreActif?.id)}>
+                {ch.libelle}
+              </Link>
+            ))}
+          </nav>
+
+          {ok !== undefined && (
+            <p className="mb-4 text-sm text-green-600">{ok} modification(s) enregistrée(s).</p>
+          )}
+
+          {!chapitreActif ? (
+            /* ----- Récapitulatif ----- */
+            <div className="overflow-x-auto rounded border">
+              <table className="border-collapse text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className={colonneNom}>Stagiaire</th>
+                    {chapitres.map((ch) => (
+                      <th key={ch.id} className="min-w-32 p-2 text-left align-bottom text-xs font-medium uppercase">
+                        {ch.libelle}
+                      </th>
+                    ))}
+                    <th className="p-2 text-left">Chapitres acquis</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stagiaires.map((i: any) => {
+                    const statuts = chapitres.map((ch) => statutChapitre(ch, statutDe(i.id)));
+                    const nbAcquis = statuts.filter((st) => st === "acquis").length;
+                    return (
+                      <tr key={i.id} className="border-b">
+                        <td className={`${colonneNom} font-medium`}>
+                          {i.personnes?.nom} {i.personnes?.prenom}
+                        </td>
+                        {statuts.map((st, index) => (
+                          <td key={chapitres[index].id} className="p-2">{badge(st)}</td>
+                        ))}
+                        <td className={`p-2 font-medium ${nbAcquis === chapitres.length ? "text-green-600" : ""}`}>
+                          {nbAcquis} / {chapitres.length}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            /* ----- Grille d'un chapitre ----- */
+            <form action={enregistrer} className="space-y-4">
+              {boutonEnregistrer}
+              <div className="overflow-x-auto rounded border">
+                <table className="border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b">
+                      <th rowSpan={2} className={colonneNom}>Stagiaire</th>
+                      {chapitreActif.competences.map((co) => (
+                        <th key={co.id} colSpan={co.objectifs.length + 1}
+                          className="border-l p-2 text-left text-xs font-medium">
+                          Compétence {co.numero} : {co.libelle}
+                        </th>
+                      ))}
+                      <th rowSpan={2} className="border-l p-2 text-left">Chapitre</th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {boutonEnregistrer}
-        </form>
+                    <tr className="border-b">
+                      {chapitreActif.competences.map((co) => (
+                        <Fragment key={co.id}>
+                          {co.objectifs.map((ob, index) => (
+                            <th key={ob.id} title={ob.libelle}
+                              className={`cursor-help p-1 text-xs font-normal ${index === 0 ? "border-l" : ""}`}>
+                              {ob.numero}
+                            </th>
+                          ))}
+                          <th className={`p-1 text-xs ${co.objectifs.length === 0 ? "border-l" : ""}`}>Bilan</th>
+                        </Fragment>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stagiaires.map((i: any) => {
+                      const statutObjectif = statutDe(i.id);
+                      return (
+                        <tr key={i.id} className="border-b">
+                          <td className={`${colonneNom} font-medium`}>
+                            {i.personnes?.nom} {i.personnes?.prenom}
+                          </td>
+                          {chapitreActif.competences.map((co) => (
+                            <Fragment key={co.id}>
+                              {co.objectifs.map((ob, index) => {
+                                const statut = statutObjectif(ob.id);
+                                return (
+                                  <td key={ob.id} className={`p-1 ${index === 0 ? "border-l" : ""}`}>
+                                    <select
+                                      name={`eval__${i.id}__${ob.id}`}
+                                      defaultValue={statut}
+                                      title={`Objectif ${ob.numero} : ${ob.libelle}`}
+                                      className={`w-28 rounded border px-1 py-1 text-xs ${COULEURS[statut]}`}
+                                    >
+                                      {Object.entries(STATUTS_EVAL).map(([valeur, libelle]) => (
+                                        <option key={valeur} value={valeur}>{libelle}</option>
+                                      ))}
+                                    </select>
+                                  </td>
+                                );
+                              })}
+                              <td className={`p-1 ${co.objectifs.length === 0 ? "border-l" : ""}`}>
+                                {badge(statutCompetence(co, statutObjectif))}
+                              </td>
+                            </Fragment>
+                          ))}
+                          <td className="border-l p-2">{badge(statutChapitre(chapitreActif, statutObjectif))}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {boutonEnregistrer}
+
+              {/* Légende */}
+              <div className="rounded border p-4 text-sm">
+                <p className="mb-2 font-medium uppercase">{chapitreActif.libelle}</p>
+                {chapitreActif.competences.map((co) => (
+                  <div key={co.id} className="mb-2">
+                    <p className="font-medium">Compétence {co.numero} : {co.libelle}</p>
+                    <ul className="pl-4">
+                      {co.objectifs.map((ob) => (
+                        <li key={ob.id}>Objectif {ob.numero} : {ob.libelle}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </form>
+          )}
+        </>
       )}
     </main>
   );
