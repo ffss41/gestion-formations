@@ -293,6 +293,10 @@ export default async function FicheSession({
         </select>
         <button className="rounded bg-blue-700 px-4 py-2 text-white">Inscrire</button>
       </form>
+
+      <Link href={`/sessions/${id}/appel`} className="mt-4 inline-block rounded bg-blue-700 px-4 py-2 text-white">
+      Faire l'appel
+      </Link>
     </main>
   );
 }
