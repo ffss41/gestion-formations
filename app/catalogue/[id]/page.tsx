@@ -48,6 +48,9 @@ export default async function ModifierFormation({
     <main className="mx-auto max-w-lg p-6">
       <Link href="/catalogue" className="text-sm underline">← Catalogue</Link>
       <h1 className="my-4 text-2xl font-semibold">{f.code}</h1>
+      <Link href={`/catalogue/${id}/competences`} className="mb-4 inline-block underline">
+      Compétences à valider →
+      </Link>
 
       <form action={enregistrer} className="space-y-4">
         <label className="block">
