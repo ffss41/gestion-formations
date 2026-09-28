@@ -2,12 +2,15 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function Competences({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+   export default async function Competences({
+     params,
+     searchParams,
+   }: {
+     params: Promise<{ id: string }>;
+     searchParams: Promise<{ erreur?: string }>;
+   }) {
+     const { id } = await params;
+     const { erreur } = await searchParams;
   const page = `/catalogue/${id}/competences`;
   const supabase = await createClient();
 
@@ -50,6 +53,8 @@ export default async function Competences({
         ordre: (count ?? 0) + index + 1,
       }))
     );
+       // 23503 = la compétence est utilisée dans des évaluations
+    if (error?.code === "23503") redirect(`${page}?erreur=evaluee`);
     if (error) throw new Error(error.message);
     redirect(page);
   }
@@ -98,6 +103,11 @@ export default async function Competences({
       <Link href={`/catalogue/${id}`} className="text-sm underline">← {f.code}</Link>
       <h1 className="mt-4 text-2xl font-semibold">Compétences — {f.code}</h1>
       <p className="mb-6 text-sm opacity-70">{f.libelle}</p>
+         {erreur === "evaluee" && (
+     <p className="mb-4 text-sm text-red-600">
+       Cette compétence a déjà été évaluée pour des stagiaires : elle ne peut plus être supprimée.
+     </p>
+   )}
 
       <ol className="mb-8 divide-y rounded border">
         {liste.map((c, index) => (

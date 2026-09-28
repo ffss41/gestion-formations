@@ -297,6 +297,9 @@ export default async function FicheSession({
       <Link href={`/sessions/${id}/appel`} className="mt-4 inline-block rounded bg-blue-700 px-4 py-2 text-white">
       Faire l'appel
       </Link>
+      <Link href={`/sessions/${id}/grille`} className="ml-2 mt-4 inline-block rounded border px-4 py-2">
+      Grille de compétences
+      </Link>
     </main>
   );
 }
