@@ -224,6 +224,26 @@ export default async function FicheSession({
         <button className="rounded border px-4 py-2">Changer</button>
       </form>
 
+      {/* Pendant la formation */}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href={`/sessions/${id}/appel`} className="rounded bg-blue-700 px-4 py-2 text-white">
+          Faire l'appel
+        </Link>
+        <Link href={`/sessions/${id}/grille`} className="rounded border px-4 py-2">
+          Suivi pédagogique
+        </Link>
+      </div>
+
+      {/* Documents */}
+      <div className="mt-4 rounded-lg border p-3">
+        <p className="mb-2 text-sm font-medium">Documents</p>
+        <div className="flex flex-wrap gap-2 text-sm">
+          <Link href={`/sessions/${id}/convocations`} className="rounded border px-3 py-1">Convocations</Link>
+          <Link href={`/sessions/${id}/emargement`} className="rounded border px-3 py-1">Feuille d'émargement</Link>
+          <Link href={`/sessions/${id}/proces-verbal`} className="rounded border px-3 py-1">Procès-verbal</Link>
+        </div>
+      </div>
+
       {/* Formateurs */}
       <h2 className="mb-2 mt-10 text-xl font-semibold">Formateurs ({affectations?.length ?? 0})</h2>
       <ul className="mb-4 divide-y rounded border">
@@ -293,13 +313,6 @@ export default async function FicheSession({
         </select>
         <button className="rounded bg-blue-700 px-4 py-2 text-white">Inscrire</button>
       </form>
-
-      <Link href={`/sessions/${id}/appel`} className="mt-4 inline-block rounded bg-blue-700 px-4 py-2 text-white">
-      Faire l'appel
-      </Link>
-      <Link href={`/sessions/${id}/grille`} className="ml-2 mt-4 inline-block rounded border px-4 py-2">
-      Grille de compétences
-      </Link>
     </main>
   );
 }
