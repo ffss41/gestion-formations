@@ -27,6 +27,14 @@ function dateHeureFr(horodatage: string | null) {
     : "";
 }
 
+function symbole(atteint: boolean | null) {
+  return atteint === true ? "✓" : atteint === false ? "✗" : "…";
+}
+
+function couleurSymbole(atteint: boolean | null) {
+  return atteint === true ? "text-green-600" : atteint === false ? "text-red-600" : "opacity-60";
+}
+
 const DECISIONS: Record<string, string> = { apte: "Apte", non_apte: "Non apte" };
 
 const MESSAGES_OK: Record<string, string> = {
@@ -100,6 +108,17 @@ export default async function FicheStagiaire({
     .order("jour");
   const absences = (presences ?? []).filter((p: any) => !p.present);
   const nbPresents = (presences ?? []).length - absences.length;
+
+  // Cas concrets passés par ce stagiaire
+  const { data: casData } = await supabase
+    .from("passage_stagiaires")
+    .select("id, objectif_atteint, points_a_revoir, conseils, passages(id, jour, cas_concrets(numero, titre))")
+    .eq("inscription_id", inscriptionId);
+  const passagesCas = ((casData ?? []) as any[]).sort((a, b) =>
+    (a.passages?.jour ?? "").localeCompare(b.passages?.jour ?? "")
+  );
+  const nbCasAtteints = passagesCas.filter((p) => p.objectif_atteint === true).length;
+  const nbCasNonAtteints = passagesCas.filter((p) => p.objectif_atteint === false).length;
 
   const valide = !!ins.decision_validee_le;
 
@@ -333,6 +352,54 @@ export default async function FicheStagiaire({
               </button>
             </form>
           </details>
+        )}
+      </section>
+
+      {/* ----- Cas concrets ----- */}
+      <section className="mt-6 rounded-lg border p-4">
+        <h2 className="mb-2 text-xl font-semibold">Cas concrets</h2>
+        {passagesCas.length === 0 ? (
+          <p className="text-sm opacity-70">Aucun cas concret passé.</p>
+        ) : (
+          <>
+            <p className="mb-3 text-sm">
+              {passagesCas.length} passage(s) ·{" "}
+              <span className="text-green-600">{nbCasAtteints} atteint(s)</span> ·{" "}
+              <span className="text-red-600">{nbCasNonAtteints} non atteint(s)</span>
+              {passagesCas.length - nbCasAtteints - nbCasNonAtteints > 0 &&
+                ` · ${passagesCas.length - nbCasAtteints - nbCasNonAtteints} sans décision`}
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b text-left">
+                    <th className="p-2">Date</th>
+                    <th className="p-2">Cas concret</th>
+                    <th className="p-2">Atteint</th>
+                    <th className="p-2">Points à revoir</th>
+                    <th className="p-2">Conseils</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {passagesCas.map((p) => (
+                    <tr key={p.id} className="border-b align-top">
+                      <td className="whitespace-nowrap p-2">{dateFr(p.passages?.jour)}</td>
+                      <td className="p-2">
+                        <Link href={`/sessions/${id}/cas-concrets/${p.passages?.id}`} className="underline">
+                          n°{p.passages?.cas_concrets?.numero} : {p.passages?.cas_concrets?.titre}
+                        </Link>
+                      </td>
+                      <td className={`p-2 text-center font-semibold ${couleurSymbole(p.objectif_atteint)}`}>
+                        {symbole(p.objectif_atteint)}
+                      </td>
+                      <td className="whitespace-pre-line p-2 text-xs">{p.points_a_revoir ?? "—"}</td>
+                      <td className="whitespace-pre-line p-2 text-xs">{p.conseils ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 

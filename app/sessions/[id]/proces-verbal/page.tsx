@@ -64,6 +64,13 @@ export default async function ProcesVerbal({
         .in("inscription_id", ids)
     : { data: [] };
 
+  const { data: casPasses } = ids.length
+    ? await supabase
+        .from("passage_stagiaires")
+        .select("inscription_id, objectif_atteint")
+        .in("inscription_id", ids)
+    : { data: [] };
+
   // Calculs par stagiaire
   const lignes = stagiaires.map((i: any) => {
     const statutObjectif = (objectifId: string): Statut =>
@@ -73,7 +80,9 @@ export default async function ProcesVerbal({
     ).length;
     const sesPresences = (presences ?? []).filter((p: any) => p.inscription_id === i.id);
     const absences = sesPresences.filter((p: any) => !p.present).length;
-    return { i, chapitresAcquis, absences, saisies: sesPresences.length };
+    const sesCas = (casPasses ?? []).filter((c: any) => c.inscription_id === i.id);
+    const casAtteints = sesCas.filter((c: any) => c.objectif_atteint === true).length;
+    return { i, chapitresAcquis, absences, saisies: sesPresences.length, nbCas: sesCas.length, casAtteints };
   });
 
   const nbAptes = stagiaires.filter((i: any) => i.decision === "apte" && i.decision_validee_le).length;
@@ -141,11 +150,12 @@ export default async function ProcesVerbal({
             <th className={cellule}>Né(e) le</th>
             <th className={cellule}>Absences (demi-j.)</th>
             <th className={cellule}>Chapitres acquis</th>
+            <th className={cellule}>Cas concrets (atteints / passages)</th>
             <th className={cellule}>Décision</th>
           </tr>
         </thead>
         <tbody>
-          {lignes.map(({ i, chapitresAcquis, absences, saisies }) => (
+          {lignes.map(({ i, chapitresAcquis, absences, saisies, nbCas, casAtteints }) => (
             <tr key={i.id}>
               <td className={cellule}>{i.personnes?.nom}</td>
               <td className={cellule}>{i.personnes?.prenom}</td>
@@ -156,6 +166,9 @@ export default async function ProcesVerbal({
               <td className={`${cellule} text-center`}>
                 {chapitres.length === 0 ? "—" : `${chapitresAcquis} / ${chapitres.length}`}
               </td>
+              <td className={`${cellule} text-center`}>
+                {nbCas === 0 ? "—" : `${casAtteints} / ${nbCas}`}
+              </td>
               <td className={`${cellule} text-center font-semibold`}>
                 {!i.decision
                   ? "—"
@@ -164,7 +177,7 @@ export default async function ProcesVerbal({
             </tr>
           ))}
           {lignes.length === 0 && (
-            <tr><td colSpan={6} className={cellule}>Aucun stagiaire inscrit.</td></tr>
+            <tr><td colSpan={7} className={cellule}>Aucun stagiaire inscrit.</td></tr>
           )}
         </tbody>
       </table>

@@ -237,6 +237,9 @@ export default async function FicheSession({
         <Link href={`/sessions/${id}/grille`} className="rounded border px-4 py-2">
           Suivi pédagogique
         </Link>
+        <Link href={`/sessions/${id}/cas-concrets`} className="rounded border px-4 py-2">
+          Cas concrets
+        </Link>
       </div>
 
       {/* Documents */}
