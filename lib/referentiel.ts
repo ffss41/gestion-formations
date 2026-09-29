@@ -28,12 +28,17 @@ function trier(liste: any[] | null | undefined) {
   );
 }
 
-// Charge le référentiel complet d'une formation, avec la numérotation
-export async function chargerReferentiel(supabase: Client, typeFormationId: string): Promise<Chapitre[]> {
+// Charge une version de référentiel complète, avec la numérotation
+export async function chargerReferentiel(
+  supabase: Client,
+  referentielId: string | null | undefined
+): Promise<Chapitre[]> {
+  if (!referentielId) return [];
+
   const { data } = await supabase
     .from("chapitres")
     .select("id, libelle, ordre, competences(id, libelle, ordre, objectifs(id, libelle, ordre))")
-    .eq("type_formation_id", typeFormationId);
+    .eq("referentiel_id", referentielId);
 
   let compteur = 0;
   return trier(data).map((ch) => ({

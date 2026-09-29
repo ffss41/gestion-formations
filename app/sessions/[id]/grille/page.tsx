@@ -24,12 +24,12 @@ export default async function Grille({
 
   const { data: s } = await supabase
     .from("sessions")
-    .select("id, type_formation_id, types_formation(code)")
+    .select("id, type_formation_id, referentiel_id, types_formation(code), referentiels(libelle)")
     .eq("id", id)
     .single();
   if (!s) notFound();
 
-  const chapitres = await chargerReferentiel(supabase, s.type_formation_id);
+  const chapitres = await chargerReferentiel(supabase, s.referentiel_id);
   const chapitreActif = chapitres.find((ch) => ch.id === onglet) ?? null;
   const idsObjectifs = chapitres.flatMap((ch) =>
     ch.competences.flatMap((co) => co.objectifs.map((ob) => ob.id))
@@ -138,14 +138,20 @@ export default async function Grille({
   return (
     <main className="p-6">
       <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
-      <h1 className="my-4 text-2xl font-semibold">
+      <h1 className="mt-4 text-2xl font-semibold">
         Suivi pédagogique — {(s as any).types_formation?.code}
       </h1>
+      <p className="mb-4 text-sm opacity-70">
+        Référentiel : version « {(s as any).referentiels?.libelle ?? "?"} »
+      </p>
 
       {chapitres.length === 0 ? (
         <p className="text-sm">
-          Le référentiel de cette formation est vide.{" "}
-          <Link href={`/catalogue/${s.type_formation_id}/referentiel`} className="underline">
+          Le référentiel de cette session est vide.{" "}
+          <Link
+            href={`/catalogue/${s.type_formation_id}/referentiel?version=${s.referentiel_id}`}
+            className="underline"
+          >
             Le compléter dans le catalogue
           </Link>
         </p>

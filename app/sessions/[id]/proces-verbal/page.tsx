@@ -24,7 +24,7 @@ export default async function ProcesVerbal({
 
   const { data: s } = await supabase
     .from("sessions")
-    .select("*, types_formation(code, libelle, duree_heures)")
+    .select("*, types_formation(code, libelle, duree_heures), referentiels(libelle)")
     .eq("id", id)
     .single();
   if (!s) notFound();
@@ -45,7 +45,7 @@ export default async function ProcesVerbal({
   const formateurs = trierParNom(affectationsData ?? []);
   const referent = formateurs.find((a: any) => a.role === "referent");
 
-  const chapitres = await chargerReferentiel(supabase, s.type_formation_id);
+  const chapitres = await chargerReferentiel(supabase, s.referentiel_id);
 
   const { data: evaluations } = ids.length
     ? await supabase
@@ -114,6 +114,7 @@ export default async function ProcesVerbal({
           {tf?.duree_heures && ` · ${tf.duree_heures} h`}
         </p>
         {s.lieu && <p><strong>Lieu :</strong> {s.lieu}</p>}
+        <p><strong>Référentiel :</strong> version « {(s as any).referentiels?.libelle ?? "?"} »</p>
         <p>
           <strong>Formateurs :</strong>{" "}
           {formateurs.length === 0

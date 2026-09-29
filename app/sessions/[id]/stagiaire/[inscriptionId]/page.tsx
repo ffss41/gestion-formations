@@ -51,7 +51,7 @@ export default async function FicheStagiaire({
   const { data: ins } = await supabase
     .from("inscriptions")
     .select(
-      "*, personnes(nom, prenom), sessions(id, date_debut, date_fin, type_formation_id, types_formation(code, libelle, frequence_fc_mois))"
+      "*, personnes(nom, prenom), sessions(id, date_debut, date_fin, type_formation_id, referentiel_id, types_formation(code, libelle, frequence_fc_mois, renouvelle_id))"
     )
     .eq("id", inscriptionId)
     .eq("session_id", id)
@@ -60,7 +60,23 @@ export default async function FicheStagiaire({
 
   const session: any = ins.sessions;
   const tf = session.types_formation;
-  const chapitres = await chargerReferentiel(supabase, session.type_formation_id);
+  const dateFin: string = session.date_fin;
+  const typeFormationId: string = session.type_formation_id;
+
+  // Formation continue : le diplôme renouvelé donne la fréquence
+  let frequenceMois: number | null = tf.frequence_fc_mois;
+  let codeRenouvele: string | null = null;
+  if (tf.renouvelle_id) {
+    const { data: renouvelee } = await supabase
+      .from("types_formation")
+      .select("code, frequence_fc_mois")
+      .eq("id", tf.renouvelle_id)
+      .single();
+    frequenceMois = renouvelee?.frequence_fc_mois ?? null;
+    codeRenouvele = renouvelee?.code ?? null;
+  }
+
+  const chapitres = await chargerReferentiel(supabase, session.referentiel_id);
   const idsObjectifs = chapitres.flatMap((ch) =>
     ch.competences.flatMap((co) => co.objectifs.map((ob) => ob.id))
   );
@@ -164,12 +180,10 @@ export default async function FicheStagiaire({
       const { error: erreurDiplome } = await supabase.from("diplomes").upsert(
         {
           personne_id: actuelle.personne_id,
-          type_formation_id: session.type_formation_id,
+          type_formation_id: typeFormationId,
           inscription_id: inscriptionId,
-          date_obtention: session.date_fin,
-          date_echeance: tf.frequence_fc_mois
-            ? ajouterMois(session.date_fin, tf.frequence_fc_mois)
-            : null,
+          date_obtention: dateFin,
+          date_echeance: frequenceMois ? ajouterMois(dateFin, frequenceMois) : null,
         },
         { onConflict: "inscription_id" }
       );
@@ -233,6 +247,7 @@ export default async function FicheStagiaire({
       <p className="text-sm opacity-70">
         {tf.code} — {dateFr(session.date_debut)}
         {session.date_fin !== session.date_debut && ` → ${dateFr(session.date_fin)}`}
+        {codeRenouvele && ` · formation continue du ${codeRenouvele}`}
       </p>
 
       {ok && MESSAGES_OK[ok] && <p className="mt-4 text-sm text-green-600">{MESSAGES_OK[ok]}</p>}
@@ -259,6 +274,13 @@ export default async function FicheStagiaire({
             ) : (
               <> · <em>en attente de validation</em></>
             )}
+          </p>
+        )}
+
+        {frequenceMois && (
+          <p className="mt-1 text-xs opacity-70">
+            Si apte : échéance de formation continue le {dateFr(ajouterMois(dateFin, frequenceMois))}
+            {codeRenouvele && ` (renouvelle le ${codeRenouvele})`}.
           </p>
         )}
 
@@ -336,7 +358,7 @@ export default async function FicheStagiaire({
       <section className="mt-6">
         <h2 className="mb-3 text-xl font-semibold">Suivi détaillé</h2>
         {chapitres.length === 0 ? (
-          <p className="text-sm opacity-70">Le référentiel de cette formation est vide.</p>
+          <p className="text-sm opacity-70">Le référentiel de cette session est vide.</p>
         ) : (
           <form action={enregistrerSuivi} className="space-y-4">
             {chapitres.map((ch, index) => (

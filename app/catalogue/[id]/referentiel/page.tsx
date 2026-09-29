@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 // Pour chaque niveau : la colonne qui pointe vers le parent
 const NIVEAUX = {
-  chapitres: "type_formation_id",
+  chapitres: "referentiel_id",
   competences: "chapitre_id",
   objectifs: "competence_id",
 } as const;
@@ -20,16 +20,33 @@ function trier<T extends { ordre: number; libelle: string }>(liste: T[] | null |
   );
 }
 
+// Une version est verrouillée dès qu'une session clôturée l'utilise
+async function versionVerrouillee(versionId: string) {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("sessions")
+    .select("*", { count: "exact", head: true })
+    .eq("referentiel_id", versionId)
+    .eq("statut", "cloturee");
+  return (count ?? 0) > 0;
+}
+
+const MESSAGES: Record<string, string> = {
+  evaluee: "Impossible de supprimer : des objectifs concernés ont déjà été évalués pour des stagiaires.",
+  verrouillee: "Cette version est utilisée par une session clôturée : elle ne peut plus être modifiée.",
+  utilisee: "Cette version est utilisée par des sessions ou est active : elle ne peut pas être supprimée.",
+};
+
 export default async function Referentiel({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ erreur?: string }>;
+  searchParams: Promise<{ erreur?: string; version?: string }>;
 }) {
   const { id } = await params;
-  const { erreur } = await searchParams;
-  const page = `/catalogue/${id}/referentiel`;
+  const { erreur, version } = await searchParams;
+  const base = `/catalogue/${id}/referentiel`;
   const supabase = await createClient();
 
   const { data: f } = await supabase
@@ -39,10 +56,41 @@ export default async function Referentiel({
     .single();
   if (!f) notFound();
 
+  const { data: versionsData } = await supabase
+    .from("referentiels")
+    .select("id, libelle, actif, created_at")
+    .eq("type_formation_id", id)
+    .order("created_at");
+  const versions = versionsData ?? [];
+
+  const versionAffichee =
+    versions.find((v) => v.id === version) ?? versions.find((v) => v.actif) ?? versions[0];
+
+  if (!versionAffichee) {
+    return (
+      <main className="mx-auto max-w-4xl p-6">
+        <Link href={`/catalogue/${id}`} className="text-sm underline">← {f.code}</Link>
+        <p className="mt-4 text-sm">Aucune version de référentiel pour cette formation.</p>
+      </main>
+    );
+  }
+
+  const versionId: string = versionAffichee.id;
+  const versionActive: boolean = versionAffichee.actif;
+  const page = `${base}?version=${versionId}`;
+
+  // Sessions qui utilisent cette version
+  const { data: sessionsVersion } = await supabase
+    .from("sessions")
+    .select("id, statut")
+    .eq("referentiel_id", versionId);
+  const nbSessions = sessionsVersion?.length ?? 0;
+  const verrouillee = (sessionsVersion ?? []).some((s) => s.statut === "cloturee");
+
   const { data: chapitresData } = await supabase
     .from("chapitres")
     .select("id, libelle, ordre, competences(id, libelle, ordre, objectifs(id, libelle, ordre))")
-    .eq("type_formation_id", id);
+    .eq("referentiel_id", versionId);
 
   const chapitres = trier(chapitresData as any[]).map((ch: any) => ({
     ...ch,
@@ -52,10 +100,62 @@ export default async function Referentiel({
     })),
   }));
 
-  // --- Actions (valables pour les trois niveaux) ---
+  // Numéro de chaque compétence, à la suite sur toute la formation
+  const numeros = new Map<string, number>();
+  let compteur = 0;
+  for (const ch of chapitres) {
+    for (const co of ch.competences) numeros.set(co.id, ++compteur);
+  }
+
+  // --- Actions sur les versions ---
+
+  async function nouvelleVersion(formData: FormData) {
+    "use server";
+    const libelle = String(formData.get("libelle") ?? "").trim();
+    if (!libelle) redirect(page);
+    const supabase = await createClient();
+    const { data: nouvelle, error } = await supabase.rpc("dupliquer_referentiel", {
+      source: versionId,
+      nouveau_libelle: libelle,
+    });
+    if (error) throw new Error(error.message);
+    redirect(`${base}?version=${nouvelle}`);
+  }
+
+  async function activer() {
+    "use server";
+    const supabase = await createClient();
+    const { error: e1 } = await supabase
+      .from("referentiels")
+      .update({ actif: false })
+      .eq("type_formation_id", id);
+    if (e1) throw new Error(e1.message);
+    const { error: e2 } = await supabase
+      .from("referentiels")
+      .update({ actif: true })
+      .eq("id", versionId);
+    if (e2) throw new Error(e2.message);
+    redirect(page);
+  }
+
+  async function supprimerVersion() {
+    "use server";
+    const supabase = await createClient();
+    const { count } = await supabase
+      .from("sessions")
+      .select("*", { count: "exact", head: true })
+      .eq("referentiel_id", versionId);
+    if ((count ?? 0) > 0 || versionActive) redirect(`${page}&erreur=utilisee`);
+    const { error } = await supabase.from("referentiels").delete().eq("id", versionId);
+    if (error) throw new Error(error.message);
+    redirect(base);
+  }
+
+  // --- Actions sur le contenu (trois niveaux) ---
 
   async function ajouter(formData: FormData) {
     "use server";
+    if (await versionVerrouillee(versionId)) redirect(`${page}&erreur=verrouillee`);
     const niveau = String(formData.get("niveau"));
     const parentId = String(formData.get("parent_id"));
     if (!estNiveau(niveau)) redirect(page);
@@ -63,7 +163,12 @@ export default async function Referentiel({
 
     const lignes = String(formData.get("libelles") ?? "")
       .split("\n")
-      .map((l) => l.trim())
+      .map((l) =>
+        l
+          .trim()
+          // Retire "CHAPITRE -", "Compétence 2 :", "Objectif 1.3 :"… si présents
+          .replace(/^(chapitre|compétence|competence|objectif)\s*[\d.]*\s*[-–:]\s*/i, "")
+      )
       .filter((l) => l !== "");
     if (lignes.length === 0) redirect(page);
 
@@ -86,6 +191,7 @@ export default async function Referentiel({
 
   async function deplacer(formData: FormData) {
     "use server";
+    if (await versionVerrouillee(versionId)) redirect(`${page}&erreur=verrouillee`);
     const niveau = String(formData.get("niveau"));
     const elementId = String(formData.get("element_id"));
     const parentId = String(formData.get("parent_id"));
@@ -111,6 +217,7 @@ export default async function Referentiel({
 
   async function supprimer(formData: FormData) {
     "use server";
+    if (await versionVerrouillee(versionId)) redirect(`${page}&erreur=verrouillee`);
     const niveau = String(formData.get("niveau"));
     if (!estNiveau(niveau)) redirect(page);
     const supabase = await createClient();
@@ -119,85 +226,135 @@ export default async function Referentiel({
       .delete()
       .eq("id", String(formData.get("element_id")));
     // 23503 = un objectif concerné a déjà été évalué
-    if (error?.code === "23503") redirect(`${page}?erreur=evaluee`);
+    if (error?.code === "23503") redirect(`${page}&erreur=evaluee`);
     if (error) throw new Error(error.message);
     redirect(page);
   }
 
   // --- Petits morceaux d'interface réutilisés ---
 
-  const boutons = (niveau: Niveau, elementId: string, parentId: string, index: number, total: number) => (
-    <span className="flex shrink-0 items-center">
-      {(["haut", "bas"] as const).map((sens) => (
-        <form key={sens} action={deplacer}>
+  const boutons = (niveau: Niveau, elementId: string, parentId: string, index: number, total: number) =>
+    verrouillee ? null : (
+      <span className="flex shrink-0 items-center">
+        {(["haut", "bas"] as const).map((sens) => (
+          <form key={sens} action={deplacer}>
+            <input type="hidden" name="niveau" value={niveau} />
+            <input type="hidden" name="element_id" value={elementId} />
+            <input type="hidden" name="parent_id" value={parentId} />
+            <input type="hidden" name="sens" value={sens} />
+            <button
+              disabled={sens === "haut" ? index === 0 : index === total - 1}
+              className="px-2 disabled:opacity-20"
+              aria-label={sens === "haut" ? "Monter" : "Descendre"}
+            >
+              {sens === "haut" ? "↑" : "↓"}
+            </button>
+          </form>
+        ))}
+        <form action={supprimer}>
           <input type="hidden" name="niveau" value={niveau} />
           <input type="hidden" name="element_id" value={elementId} />
-          <input type="hidden" name="parent_id" value={parentId} />
-          <input type="hidden" name="sens" value={sens} />
-          <button
-            disabled={sens === "haut" ? index === 0 : index === total - 1}
-            className="px-2 disabled:opacity-20"
-            aria-label={sens === "haut" ? "Monter" : "Descendre"}
-          >
-            {sens === "haut" ? "↑" : "↓"}
-          </button>
+          <button className="px-2 text-sm text-red-600 underline">Supprimer</button>
         </form>
-      ))}
-      <form action={supprimer}>
-        <input type="hidden" name="niveau" value={niveau} />
-        <input type="hidden" name="element_id" value={elementId} />
-        <button className="px-2 text-sm text-red-600 underline">Supprimer</button>
-      </form>
-    </span>
-  );
+      </span>
+    );
 
-  const zoneAjout = (niveau: Niveau, parentId: string, titre: string, exemple: string) => (
-    <details className="mt-2">
-      <summary className="cursor-pointer text-sm text-blue-700 underline">+ {titre}</summary>
-      <form action={ajouter} className="mt-2 space-y-2">
-        <input type="hidden" name="niveau" value={niveau} />
-        <input type="hidden" name="parent_id" value={parentId} />
-        <textarea name="libelles" rows={4} placeholder={exemple}
-          className="w-full rounded border px-3 py-2 text-sm" />
-        <button className="rounded bg-blue-700 px-3 py-1 text-sm text-white">Ajouter</button>
-      </form>
-    </details>
-  );
+  const zoneAjout = (niveau: Niveau, parentId: string, titre: string, exemple: string) =>
+    verrouillee ? null : (
+      <details className="mt-2">
+        <summary className="cursor-pointer text-sm text-blue-700 underline">+ {titre}</summary>
+        <form action={ajouter} className="mt-2 space-y-2">
+          <input type="hidden" name="niveau" value={niveau} />
+          <input type="hidden" name="parent_id" value={parentId} />
+          <textarea name="libelles" rows={4} placeholder={exemple}
+            className="w-full rounded border px-3 py-2 text-sm" />
+          <button className="rounded bg-blue-700 px-3 py-1 text-sm text-white">Ajouter</button>
+        </form>
+      </details>
+    );
 
   return (
     <main className="mx-auto max-w-4xl p-6">
       <Link href={`/catalogue/${id}`} className="text-sm underline">← {f.code}</Link>
       <h1 className="mt-4 text-2xl font-semibold">Référentiel — {f.code}</h1>
-      <p className="mb-6 text-sm opacity-70">
-        {f.libelle} · Une ligne par élément lors de l'ajout.
-      </p>
+      <p className="mb-4 text-sm opacity-70">{f.libelle}</p>
 
-      {erreur === "evaluee" && (
-        <p className="mb-4 rounded border border-red-600 p-3 text-sm text-red-600">
-          Impossible de supprimer : des objectifs concernés ont déjà été évalués pour des stagiaires.
-        </p>
+      {erreur && MESSAGES[erreur] && (
+        <p className="mb-4 rounded border border-red-600 p-3 text-sm text-red-600">{MESSAGES[erreur]}</p>
       )}
 
+      {/* ----- Versions ----- */}
+      <nav className="mb-4 flex flex-wrap gap-2">
+        {versions.map((v) => (
+          <Link
+            key={v.id}
+            href={`${base}?version=${v.id}`}
+            className={`rounded px-3 py-1 text-sm ${v.id === versionId ? "bg-blue-700 text-white" : "border"}`}
+          >
+            {v.libelle}
+            {v.actif && " · active"}
+          </Link>
+        ))}
+      </nav>
+
+      <section className="mb-6 rounded-lg border p-4 text-sm">
+        <p>
+          <strong>Version « {versionAffichee.libelle} »</strong>
+          {versionActive ? " — active : utilisée par les nouvelles sessions" : " — non active"}
+          {" · "}utilisée par {nbSessions} session(s)
+          {verrouillee && " · 🔒 verrouillée (utilisée par une session clôturée)"}
+        </p>
+
+        <div className="mt-3 flex flex-wrap items-end gap-3">
+          <form action={nouvelleVersion} className="flex items-end gap-2">
+            <label className="block">
+              <span className="text-xs">Nouvelle version à partir de celle-ci</span>
+              <input name="libelle" required placeholder="ex. 2027" className="block rounded border px-2 py-1" />
+            </label>
+            <button className="rounded border px-3 py-1">Créer la copie</button>
+          </form>
+
+          {!versionActive && (
+            <form action={activer}>
+              <button className="rounded bg-blue-700 px-3 py-1 text-white">Activer cette version</button>
+            </form>
+          )}
+
+          {!versionActive && nbSessions === 0 && (
+            <form action={supprimerVersion}>
+              <button className="rounded border border-red-600 px-3 py-1 text-red-600">Supprimer cette version</button>
+            </form>
+          )}
+        </div>
+
+        {verrouillee && (
+          <p className="mt-3 opacity-80">
+            Pour faire évoluer ce référentiel, crée une nouvelle version à partir de celle-ci, modifie-la, puis active-la.
+          </p>
+        )}
+      </section>
+
+      {/* ----- Contenu de la version ----- */}
       <div className="space-y-4">
         {chapitres.map((ch: any, iCh: number) => (
           <section key={ch.id} className="rounded-lg border p-4">
             <div className="flex items-center gap-2">
-              <h2 className="flex-1 text-lg font-semibold">{iCh + 1}. {ch.libelle}</h2>
-              {boutons("chapitres", ch.id, id, iCh, chapitres.length)}
+              <h2 className="flex-1 text-lg font-semibold uppercase">{ch.libelle}</h2>
+              {boutons("chapitres", ch.id, versionId, iCh, chapitres.length)}
             </div>
 
             <div className="mt-3 space-y-3 border-l-2 pl-4">
               {ch.competences.map((co: any, iCo: number) => (
                 <div key={co.id}>
                   <div className="flex items-center gap-2">
-                    <h3 className="flex-1 font-medium">{iCh + 1}.{iCo + 1} {co.libelle}</h3>
+                    <h3 className="flex-1 font-medium">Compétence {numeros.get(co.id)} : {co.libelle}</h3>
                     {boutons("competences", co.id, ch.id, iCo, ch.competences.length)}
                   </div>
 
                   <ul className="mt-1 border-l pl-4 text-sm">
                     {co.objectifs.map((ob: any, iOb: number) => (
                       <li key={ob.id} className="flex items-center gap-2 py-0.5">
-                        <span className="flex-1">• {ob.libelle}</span>
+                        <span className="flex-1">Objectif {numeros.get(co.id)}.{iOb + 1} : {ob.libelle}</span>
                         {boutons("objectifs", ob.id, co.id, iOb, co.objectifs.length)}
                       </li>
                     ))}
@@ -213,12 +370,14 @@ export default async function Referentiel({
             </div>
           </section>
         ))}
-        {chapitres.length === 0 && <p className="text-sm opacity-70">Aucun chapitre pour l'instant.</p>}
+        {chapitres.length === 0 && <p className="text-sm opacity-70">Aucun chapitre dans cette version.</p>}
       </div>
 
-      <div className="mt-6 rounded-lg border p-4">
-        {zoneAjout("chapitres", id, "Chapitres", "Chapitre 1\nChapitre 2\n…")}
-      </div>
+      {!verrouillee && (
+        <div className="mt-6 rounded-lg border p-4">
+          {zoneAjout("chapitres", versionId, "Chapitres", "Informations générales\nChapitre suivant\n…")}
+        </div>
+      )}
     </main>
   );
 }
