@@ -185,15 +185,20 @@ export default async function FicheSession({
     <main className="mx-auto max-w-3xl p-6">
       <Link href="/sessions" className="text-sm underline">← Sessions</Link>
 
-      <h1 className="mt-4 text-2xl font-semibold">
-        {tf?.code} — {dateFr(debut)}{fin !== debut && ` → ${dateFr(fin)}`}
-      </h1>
+      <div className="mt-4 flex items-start justify-between gap-4">
+        <h1 className="text-2xl font-semibold">
+          {tf?.code} — {dateFr(debut)}{fin !== debut && ` → ${dateFr(fin)}`}
+        </h1>
+        <Link href={`/sessions/${id}/modifier`} className="shrink-0 rounded border px-3 py-1 text-sm">
+          Modifier
+        </Link>
+      </div>
       <p className="text-sm opacity-70">
         {tf?.libelle}
         {s.lieu && ` · ${s.lieu}`}
         {s.horaires && ` · ${s.horaires}`}
       </p>
-      {s.notes && <p className="mt-2 text-sm">{s.notes}</p>}
+      {s.notes && <p className="mt-2 whitespace-pre-line text-sm">{s.notes}</p>}
 
       {erreur && MESSAGES[erreur] && (
         <p className="mt-4 rounded border border-red-600 p-3 text-sm text-red-600">
