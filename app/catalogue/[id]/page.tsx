@@ -59,9 +59,14 @@ export default async function ModifierFormation({
       <Link href="/catalogue" className="text-sm underline">← Catalogue</Link>
       <h1 className="my-4 text-2xl font-semibold">{f.code}</h1>
 
-      <Link href={`/catalogue/${id}/referentiel`} className="mb-4 inline-block underline">
-        Référentiel (chapitres, compétences, objectifs) →
-      </Link>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <Link href={`/catalogue/${id}/referentiel`} className="rounded border px-3 py-2 text-sm">
+          Référentiel (chapitres, compétences, objectifs) →
+        </Link>
+        <Link href={`/catalogue/${id}/cas-concrets`} className="rounded border px-3 py-2 text-sm">
+          Cas concrets →
+        </Link>
+      </div>
 
       <form action={enregistrer} className="space-y-4">
         <label className="block">
