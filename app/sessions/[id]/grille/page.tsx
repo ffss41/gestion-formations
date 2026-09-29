@@ -37,7 +37,7 @@ export default async function Grille({
 
   const { data: inscriptions } = await supabase
     .from("inscriptions")
-    .select("id, personnes(nom, prenom)")
+    .select("id, decision, decision_validee_le, personnes(nom, prenom)")
     .eq("session_id", id)
     .eq("statut", "inscrit");
   const stagiaires = (inscriptions ?? []).sort((a: any, b: any) =>
@@ -113,6 +113,22 @@ export default async function Grille({
 
   const colonneNom = "sticky left-0 z-10 whitespace-nowrap bg-[var(--background)] p-2 text-left";
 
+  const lienStagiaire = (i: any) => (
+    <Link href={`/sessions/${id}/stagiaire/${i.id}`} className="underline">
+      {i.personnes?.nom} {i.personnes?.prenom}
+    </Link>
+  );
+
+  const decision = (i: any) =>
+    !i.decision ? (
+      <span className="text-xs opacity-60">—</span>
+    ) : (
+      <span className={`text-xs font-medium ${i.decision === "apte" ? "text-green-600" : "text-red-600"}`}>
+        {i.decision === "apte" ? "Apte" : "Non apte"}
+        {!i.decision_validee_le && " (à valider)"}
+      </span>
+    );
+
   const boutonEnregistrer = (
     <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
       Enregistrer
@@ -153,40 +169,45 @@ export default async function Grille({
 
           {!chapitreActif ? (
             /* ----- Récapitulatif ----- */
-            <div className="overflow-x-auto rounded border">
-              <table className="border-collapse text-sm">
-                <thead>
-                  <tr className="border-b">
-                    <th className={colonneNom}>Stagiaire</th>
-                    {chapitres.map((ch) => (
-                      <th key={ch.id} className="min-w-32 p-2 text-left align-bottom text-xs font-medium uppercase">
-                        {ch.libelle}
-                      </th>
-                    ))}
-                    <th className="p-2 text-left">Chapitres acquis</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stagiaires.map((i: any) => {
-                    const statuts = chapitres.map((ch) => statutChapitre(ch, statutDe(i.id)));
-                    const nbAcquis = statuts.filter((st) => st === "acquis").length;
-                    return (
-                      <tr key={i.id} className="border-b">
-                        <td className={`${colonneNom} font-medium`}>
-                          {i.personnes?.nom} {i.personnes?.prenom}
-                        </td>
-                        {statuts.map((st, index) => (
-                          <td key={chapitres[index].id} className="p-2">{badge(st)}</td>
-                        ))}
-                        <td className={`p-2 font-medium ${nbAcquis === chapitres.length ? "text-green-600" : ""}`}>
-                          {nbAcquis} / {chapitres.length}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <>
+              <p className="mb-2 text-sm opacity-70">
+                Clique sur un nom pour ouvrir la fiche du stagiaire : commentaires et décision finale.
+              </p>
+              <div className="overflow-x-auto rounded border">
+                <table className="border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b">
+                      <th className={colonneNom}>Stagiaire</th>
+                      {chapitres.map((ch) => (
+                        <th key={ch.id} className="min-w-32 p-2 text-left align-bottom text-xs font-medium uppercase">
+                          {ch.libelle}
+                        </th>
+                      ))}
+                      <th className="p-2 text-left">Chapitres acquis</th>
+                      <th className="p-2 text-left">Décision</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stagiaires.map((i: any) => {
+                      const statuts = chapitres.map((ch) => statutChapitre(ch, statutDe(i.id)));
+                      const nbAcquis = statuts.filter((st) => st === "acquis").length;
+                      return (
+                        <tr key={i.id} className="border-b">
+                          <td className={`${colonneNom} font-medium`}>{lienStagiaire(i)}</td>
+                          {statuts.map((st, index) => (
+                            <td key={chapitres[index].id} className="p-2">{badge(st)}</td>
+                          ))}
+                          <td className={`p-2 font-medium ${nbAcquis === chapitres.length ? "text-green-600" : ""}`}>
+                            {nbAcquis} / {chapitres.length}
+                          </td>
+                          <td className="p-2">{decision(i)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
             /* ----- Grille d'un chapitre ----- */
             <form action={enregistrer} className="space-y-4">
@@ -223,9 +244,7 @@ export default async function Grille({
                       const statutObjectif = statutDe(i.id);
                       return (
                         <tr key={i.id} className="border-b">
-                          <td className={`${colonneNom} font-medium`}>
-                            {i.personnes?.nom} {i.personnes?.prenom}
-                          </td>
+                          <td className={`${colonneNom} font-medium`}>{lienStagiaire(i)}</td>
                           {chapitreActif.competences.map((co) => (
                             <Fragment key={co.id}>
                               {co.objectifs.map((ob, index) => {
