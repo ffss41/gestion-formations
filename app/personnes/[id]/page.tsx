@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import {
+  ETATS,
+  ajouterMois,
+  aujourdhui,
+  calculerSituations,
+  frequencePour,
+  type Formation,
+} from "@/lib/echeances";
 
 function texteOuVide(valeur: FormDataEntryValue | null) {
   const texte = String(valeur ?? "").trim();
@@ -10,6 +18,11 @@ function texteOuVide(valeur: FormDataEntryValue | null) {
 function dateFr(date: string | null) {
   return date ? date.split("-").reverse().join("/") : "—";
 }
+
+const MESSAGES_ERREUR: Record<string, string> = {
+  doublon: "Une autre personne a déjà ces nom, prénom et date de naissance.",
+  habilitation: "Cette personne a déjà une habilitation pour cette formation.",
+};
 
 export default async function FichePersonne({
   params,
@@ -25,18 +38,29 @@ export default async function FichePersonne({
   const { data: p } = await supabase.from("personnes").select("*").eq("id", id).single();
   if (!p) notFound();
 
+  const { data: formationsData } = await supabase
+    .from("types_formation")
+    .select("id, code, libelle, renouvelle_id, frequence_fc_mois, actif")
+    .order("code");
+  const formations = new Map<string, Formation>(
+    (formationsData ?? []).map((f: any) => [f.id, f])
+  );
+  const formationsActives = (formationsData ?? []).filter((f: any) => f.actif);
+
   const { data: habilitations } = await supabase
     .from("habilitations")
     .select("id, date_obtention, date_validite, types_formation(code, libelle)")
     .eq("personne_id", id);
 
-  const { data: formations } = await supabase
-    .from("types_formation")
-    .select("id, code, libelle")
-    .eq("actif", true)
-    .order("code");
+  const { data: diplomesData } = await supabase
+    .from("diplomes")
+    .select("id, type_formation_id, date_obtention, date_echeance, inscription_id")
+    .eq("personne_id", id)
+    .order("date_obtention", { ascending: false });
+  const diplomes = diplomesData ?? [];
+  const situations = calculerSituations(diplomes, formations);
 
-  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const jour = aujourdhui();
 
   // --- Actions ---
 
@@ -84,6 +108,43 @@ export default async function FichePersonne({
     redirect(`/personnes/${id}`);
   }
 
+  async function ajouterDiplome(formData: FormData) {
+    "use server";
+    const supabase = await createClient();
+    const typeId = String(formData.get("type_formation_id"));
+    const dateObtention = String(formData.get("date_obtention"));
+
+    // Recharge les formations pour calculer l'échéance
+    const { data } = await supabase
+      .from("types_formation")
+      .select("id, code, libelle, renouvelle_id, frequence_fc_mois");
+    const toutes = new Map<string, Formation>((data ?? []).map((f: any) => [f.id, f]));
+    const frequence = frequencePour(typeId, toutes);
+
+    const { error } = await supabase.from("diplomes").insert({
+      personne_id: id,
+      type_formation_id: typeId,
+      date_obtention: dateObtention,
+      date_echeance: frequence ? ajouterMois(dateObtention, frequence) : null,
+    });
+    if (error) throw new Error(error.message);
+    redirect(`/personnes/${id}`);
+  }
+
+  async function supprimerDiplome(formData: FormData) {
+    "use server";
+    const supabase = await createClient();
+    // Seuls les diplômes saisis à la main (sans session) peuvent être supprimés ici
+    const { error } = await supabase
+      .from("diplomes")
+      .delete()
+      .eq("id", String(formData.get("diplome_id")))
+      .eq("personne_id", id)
+      .is("inscription_id", null);
+    if (error) throw new Error(error.message);
+    redirect(`/personnes/${id}`);
+  }
+
   const champ = "w-full rounded border px-3 py-2";
 
   return (
@@ -92,18 +153,11 @@ export default async function FichePersonne({
       <h1 className="my-4 text-2xl font-semibold">{p.nom} {p.prenom}</h1>
 
       {ok && <p className="mb-4 text-sm text-green-600">Modifications enregistrées.</p>}
-      {erreur === "doublon" && (
-        <p className="mb-4 text-sm text-red-600">
-          Une autre personne a déjà ces nom, prénom et date de naissance.
-        </p>
-      )}
-      {erreur === "habilitation" && (
-        <p className="mb-4 text-sm text-red-600">
-          Cette personne a déjà une habilitation pour cette formation.
-        </p>
+      {erreur && MESSAGES_ERREUR[erreur] && (
+        <p className="mb-4 text-sm text-red-600">{MESSAGES_ERREUR[erreur]}</p>
       )}
 
-      {/* Informations */}
+      {/* ----- Informations ----- */}
       <form action={enregistrer} className="space-y-4">
         <div className="flex gap-4">
           <label className="block flex-1">
@@ -132,7 +186,93 @@ export default async function FichePersonne({
         </button>
       </form>
 
-      {/* Habilitations */}
+      {/* ----- Formations continues ----- */}
+      <h2 className="mb-2 mt-10 text-xl font-semibold">Formations continues</h2>
+      {situations.length === 0 ? (
+        <p className="text-sm opacity-70">Aucun diplôme soumis à formation continue.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b text-left">
+                <th className="p-2">Diplôme</th>
+                <th className="p-2">Dernière validation</th>
+                <th className="p-2">Échéance</th>
+                <th className="p-2">État</th>
+              </tr>
+            </thead>
+            <tbody>
+              {situations.map((s) => (
+                <tr key={s.formation.id} className="border-b">
+                  <td className="p-2 font-medium">{s.formation.code}</td>
+                  <td className="p-2">{dateFr(s.derniereValidation)}</td>
+                  <td className="p-2">{dateFr(s.echeance)}</td>
+                  <td className="p-2">
+                    <span className={`rounded px-2 py-0.5 text-xs ${ETATS[s.etat].couleur}`}>
+                      {ETATS[s.etat].libelle}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* ----- Diplômes ----- */}
+      <h2 className="mb-2 mt-10 text-xl font-semibold">Diplômes</h2>
+      {diplomes.length > 0 ? (
+        <div className="mb-6 overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b text-left">
+                <th className="p-2">Formation</th>
+                <th className="p-2">Obtenu le</th>
+                <th className="p-2">Échéance</th>
+                <th className="p-2">Origine</th>
+                <th className="p-2"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {diplomes.map((d: any) => (
+                <tr key={d.id} className="border-b">
+                  <td className="p-2 font-medium">{formations.get(d.type_formation_id)?.code}</td>
+                  <td className="p-2">{dateFr(d.date_obtention)}</td>
+                  <td className="p-2">{dateFr(d.date_echeance)}</td>
+                  <td className="p-2 text-xs opacity-70">{d.inscription_id ? "Session" : "Saisie manuelle"}</td>
+                  <td className="p-2 text-right">
+                    {!d.inscription_id && (
+                      <form action={supprimerDiplome}>
+                        <input type="hidden" name="diplome_id" value={d.id} />
+                        <button className="text-sm text-red-600 underline">Supprimer</button>
+                      </form>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="mb-6 text-sm opacity-70">Aucun diplôme enregistré.</p>
+      )}
+
+      <form action={ajouterDiplome} className="space-y-3 rounded-lg border p-4">
+        <p className="font-medium">Ajouter un diplôme obtenu hors du logiciel</p>
+        <select name="type_formation_id" required className={champ}>
+          {formationsActives.map((f: any) => (
+            <option key={f.id} value={f.id}>{f.code} — {f.libelle}</option>
+          ))}
+        </select>
+        <label className="block">
+          <span className="text-sm">Date d'obtention (ou de la dernière formation continue)</span>
+          <input name="date_obtention" type="date" required max={jour} className={champ} />
+        </label>
+        <p className="text-xs opacity-70">L'échéance est calculée automatiquement à partir du catalogue.</p>
+        <button type="submit" className="rounded border px-4 py-2">Ajouter</button>
+      </form>
+
+      {/* ----- Habilitations ----- */}
       <h2 className="mb-2 mt-10 text-xl font-semibold">Habilitations de formateur</h2>
 
       {habilitations && habilitations.length > 0 ? (
@@ -148,7 +288,7 @@ export default async function FichePersonne({
             </thead>
             <tbody>
               {habilitations.map((h: any) => {
-                const expiree = h.date_validite && h.date_validite < aujourdhui;
+                const expiree = h.date_validite && h.date_validite < jour;
                 return (
                   <tr key={h.id} className="border-b">
                     <td className="p-2 font-medium">{h.types_formation?.code}</td>
@@ -175,7 +315,7 @@ export default async function FichePersonne({
       <form action={ajouterHabilitation} className="space-y-3 rounded-lg border p-4">
         <p className="font-medium">Ajouter une habilitation</p>
         <select name="type_formation_id" required className={champ}>
-          {formations?.map((f) => (
+          {formationsActives.map((f: any) => (
             <option key={f.id} value={f.id}>{f.code} — {f.libelle}</option>
           ))}
         </select>
