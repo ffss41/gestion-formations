@@ -23,9 +23,18 @@ export default async function ModifierFormation({
 
   if (!f) notFound();
 
+  // Formations initiales qu'une formation continue peut renouveler
+  const { data: initiales } = await supabase
+    .from("types_formation")
+    .select("id, code, libelle")
+    .is("renouvelle_id", null)
+    .neq("id", id)
+    .order("code");
+
   async function enregistrer(formData: FormData) {
     "use server";
     const supabase = await createClient();
+    const renouvelle = String(formData.get("renouvelle_id") ?? "");
     const { error } = await supabase
       .from("types_formation")
       .update({
@@ -35,6 +44,7 @@ export default async function ModifierFormation({
         places_max: nombreOuVide(formData.get("places_max")),
         stagiaires_par_formateur: nombreOuVide(formData.get("stagiaires_par_formateur")),
         frequence_fc_mois: nombreOuVide(formData.get("frequence_fc_mois")),
+        renouvelle_id: renouvelle || null,
         actif: formData.get("actif") === "on",
       })
       .eq("id", id);
@@ -80,11 +90,26 @@ export default async function ModifierFormation({
           <input name="stagiaires_par_formateur" type="number" min="1"
             defaultValue={f.stagiaires_par_formateur ?? ""} className={champ} />
         </label>
-        <label className="block">
-          <span className="text-sm">Formation continue tous les… (mois, vide si aucune)</span>
-          <input name="frequence_fc_mois" type="number" min="1"
-            defaultValue={f.frequence_fc_mois ?? ""} className={champ} />
-        </label>
+
+        <fieldset className="space-y-4 rounded border p-4">
+          <legend className="px-1 text-sm font-medium">Formation continue</legend>
+          <label className="block">
+            <span className="text-sm">Ce diplôme doit être renouvelé tous les… (mois, vide si jamais)</span>
+            <input name="frequence_fc_mois" type="number" min="1"
+              defaultValue={f.frequence_fc_mois ?? ""} className={champ} />
+            <span className="text-xs opacity-70">À remplir sur la formation initiale (ex. PSE1), pas sur la FC.</span>
+          </label>
+          <label className="block">
+            <span className="text-sm">Cette formation est une FC qui renouvelle…</span>
+            <select name="renouvelle_id" defaultValue={f.renouvelle_id ?? ""} className={champ}>
+              <option value="">— Rien (formation initiale)</option>
+              {initiales?.map((i) => (
+                <option key={i.id} value={i.id}>{i.code} — {i.libelle}</option>
+              ))}
+            </select>
+          </label>
+        </fieldset>
+
         <label className="flex items-center gap-2">
           <input name="actif" type="checkbox" defaultChecked={f.actif} />
           <span className="text-sm">Formation active</span>

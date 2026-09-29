@@ -10,10 +10,17 @@ export default async function CataloguePage() {
 
   if (error) return <p className="p-6 text-red-600">Erreur : {error.message}</p>;
 
+  const codeParId = new Map(formations.map((f) => [f.id, f.code]));
+
   return (
-    <main className="mx-auto max-w-4xl p-6">
+    <main className="mx-auto max-w-5xl p-6">
       <Link href="/" className="text-sm underline">← Accueil</Link>
-      <h1 className="my-4 text-2xl font-semibold">Catalogue des formations</h1>
+      <div className="my-4 flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">Catalogue des formations</h1>
+        <Link href="/catalogue/nouvelle" className="rounded bg-blue-700 px-4 py-2 text-white">
+          + Nouvelle formation
+        </Link>
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <thead>
@@ -22,7 +29,9 @@ export default async function CataloguePage() {
               <th className="p-2">Libellé</th>
               <th className="p-2">Durée (h)</th>
               <th className="p-2">Places</th>
+              <th className="p-2">Par formateur</th>
               <th className="p-2">FC tous les (mois)</th>
+              <th className="p-2">Renouvelle</th>
               <th className="p-2"></th>
             </tr>
           </thead>
@@ -33,7 +42,9 @@ export default async function CataloguePage() {
                 <td className="p-2">{f.libelle}</td>
                 <td className="p-2">{f.duree_heures ?? "—"}</td>
                 <td className="p-2">{f.places_min ?? "?"} à {f.places_max ?? "?"}</td>
+                <td className="p-2">{f.stagiaires_par_formateur ?? "—"}</td>
                 <td className="p-2">{f.frequence_fc_mois ?? "—"}</td>
+                <td className="p-2">{f.renouvelle_id ? codeParId.get(f.renouvelle_id) : "—"}</td>
                 <td className="p-2">
                   <Link href={`/catalogue/${f.id}`} className="underline">Modifier</Link>
                 </td>
