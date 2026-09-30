@@ -13,9 +13,9 @@ export const STATUTS_EVAL: Record<Statut, string> = {
 
 export const COULEURS: Record<Statut, string> = {
   non_vu: "",
-  en_cours: "bg-amber-100 text-amber-900",
-  acquis: "bg-green-100 text-green-900",
-  a_retravailler: "bg-red-100 text-red-900",
+  en_cours: "bg-[#fff3cd] text-[#7a5a00] border-[#f1d98a]",
+  acquis: "bg-[#e3f4e8] text-[#1f6b37] border-[#b7dfc3]",
+  a_retravailler: "bg-[#fde4e4] text-[#a3161c] border-[#f3b9bb]",
 };
 
 export type Objectif = { id: string; libelle: string; numero: string };

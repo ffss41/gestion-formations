@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { STATUTS, calculerPlaces, dateFr } from "@/lib/sessions";
+import { STATUTS, COULEURS_STATUT, calculerPlaces, dateFr } from "@/lib/sessions";
 import { monRole, estGestionnaire } from "@/lib/roles";
 
 export default async function SessionsPage({
@@ -27,34 +27,34 @@ export default async function SessionsPage({
   if (error) return <p className="p-6 text-red-600">Erreur : {error.message}</p>;
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <Link href="/" className="text-sm underline">← Accueil</Link>
-      <div className="my-4 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">
-          Sessions {passees ? "passées" : "à venir"}
-        </h1>
+    <main className="mx-auto max-w-6xl px-10 py-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl">Sessions {passees ? "passées" : "à venir"}</h1>
+          <div className="mt-1 flex gap-5 text-sm">
+            <Link href={passees ? "/sessions" : "/sessions?passees=1"}>
+              {passees ? "Voir les sessions à venir" : "Voir les sessions passées"}
+            </Link>
+            <Link href="/sessions/calendrier">Calendrier</Link>
+          </div>
+        </div>
         {gestionnaire && (
-          <Link href="/sessions/nouvelle" className="rounded bg-blue-700 px-4 py-2 text-white">
+          <Link href="/sessions/nouvelle" className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white no-underline hover:text-white">
             + Nouvelle session
           </Link>
         )}
       </div>
 
-      <Link href={passees ? "/sessions" : "/sessions?passees=1"} className="text-sm underline">
-        {passees ? "Voir les sessions à venir" : "Voir les sessions passées"}
-      </Link>
-      <Link href="/sessions/calendrier" className="ml-4 text-sm underline">Calendrier</Link>
-
-      <div className="mt-4 overflow-x-auto">
+      <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b text-left">
-              <th className="p-2">Dates</th>
-              <th className="p-2">Formation</th>
-              <th className="p-2">Lieu</th>
-              <th className="p-2">Formateurs</th>
-              <th className="p-2">Inscrits / places</th>
-              <th className="p-2">Statut</th>
+            <tr className="text-left">
+              <th className="rounded-l-lg px-3.5 py-3">Dates</th>
+              <th className="px-3.5 py-3">Formation</th>
+              <th className="px-3.5 py-3">Lieu</th>
+              <th className="px-3.5 py-3">Formateurs</th>
+              <th className="px-3.5 py-3">Inscrits / places</th>
+              <th className="rounded-r-lg px-3.5 py-3">Statut</th>
             </tr>
           </thead>
           <tbody>
@@ -70,25 +70,29 @@ export default async function SessionsPage({
               const depasse = places != null && inscrits > places;
               return (
                 <tr key={s.id} className="border-b">
-                  <td className="p-2">
+                  <td className="px-3.5 py-3.5">
                     {dateFr(s.date_debut)}
                     {s.date_fin !== s.date_debut && ` → ${dateFr(s.date_fin)}`}
                   </td>
-                  <td className="p-2 font-medium">
-                    <Link href={`/sessions/${s.id}`} className="underline">{s.types_formation?.code}</Link>
+                  <td className="px-3.5 py-3.5 font-semibold">
+                    <Link href={`/sessions/${s.id}`}>{s.types_formation?.code}</Link>
                   </td>
-                  <td className="p-2">{s.lieu ?? "—"}</td>
-                  <td className="p-2">{nbFormateurs}</td>
-                  <td className={`p-2 ${depasse ? "font-semibold text-red-600" : ""}`}>
+                  <td className="px-3.5 py-3.5">{s.lieu ?? "—"}</td>
+                  <td className="px-3.5 py-3.5">{nbFormateurs}</td>
+                  <td className={`px-3.5 py-3.5 ${depasse ? "font-semibold text-[#b3131b]" : ""}`}>
                     {inscrits} / {places ?? "?"}
                   </td>
-                  <td className="p-2">{STATUTS[s.statut]}</td>
+                  <td className="px-3.5 py-3.5">
+                    <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${COULEURS_STATUT[s.statut]}`}>
+                      {STATUTS[s.statut]}
+                    </span>
+                  </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        {sessions.length === 0 && <p className="mt-4 text-sm opacity-70">Aucune session.</p>}
+        {sessions.length === 0 && <p className="mt-4 text-sm text-slate-500">Aucune session.</p>}
       </div>
     </main>
   );

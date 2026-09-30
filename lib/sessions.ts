@@ -9,6 +9,17 @@ export const STATUTS: Record<string, string> = {
   annulee: "Annulée",
 };
 
+// Couleur de la pastille de chaque statut
+export const COULEURS_STATUT: Record<string, string> = {
+  brouillon: "border border-dashed border-slate-400 text-slate-600",
+  ouverte: "bg-[#e3f4e8] text-[#1f6b37]",
+  complete: "bg-[#e3e9f6] text-[#243e79]",
+  en_cours: "bg-[#fff3cd] text-[#7a5a00]",
+  terminee: "bg-slate-100 text-slate-700",
+  cloturee: "bg-slate-200 text-slate-700",
+  annulee: "bg-[#fde4e4] text-[#a3161c]",
+};
+
 // Places = formateurs × ratio, plafonné par le max de la formation et la salle.
 // Renvoie null si le ratio n'est pas renseigné dans le catalogue.
 export function calculerPlaces(
