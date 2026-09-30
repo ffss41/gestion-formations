@@ -1,0 +1,39 @@
+name: Sauvegarde quotidienne
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # tous les jours à 2 h (heure UTC), soit 3 h ou 4 h en France
+  workflow_dispatch:       # permet aussi de lancer une sauvegarde à la main
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Installer l'outil Supabase
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Exporter la base
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir sauvegarde
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f sauvegarde/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f sauvegarde/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f sauvegarde/data.sql --use-copy --data-only
+
+      - name: Chiffrer l'export
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          nom="sauvegarde-$(date -u +%Y-%m-%d)"
+          7z a -t7z -mhe=on -p"$BACKUP_PASSPHRASE" "$nom.7z" sauvegarde/ > /dev/null
+          echo "NOM=$nom" >> "$GITHUB_ENV"
+
+      - name: Conserver la sauvegarde 90 jours
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NOM }}
+          path: ${{ env.NOM }}.7z
+          retention-days: 90
