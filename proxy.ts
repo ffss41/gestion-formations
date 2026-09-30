@@ -1,6 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+// Écrans réservés aux administrateurs et responsables formation
+const ECRANS_GESTION = [
+  /^\/catalogue\/.+/,            // création, fiche, référentiel, cas concrets
+  /^\/personnes\/.+/,            // création et fiches personnes
+  /^\/sessions\/nouvelle$/,
+  /^\/sessions\/[^/]+\/modifier$/,
+];
+
+// Écrans de saisie d'une session : gestionnaires ou formateurs affectés
+const ECRAN_SAISIE = /^\/sessions\/([0-9a-f-]{36})\/(appel|grille|stagiaire|cas-concrets)/;
+
+// Pages accessibles sans rôle
+const PAGES_SANS_ROLE = ["/", "/compte", "/acces-refuse"];
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -14,9 +28,7 @@ export async function proxy(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options)
@@ -26,12 +38,41 @@ export async function proxy(request: NextRequest) {
     }
   );
 
+  const chemin = request.nextUrl.pathname;
+  const redirection = (vers: string) => {
+    const url = request.nextUrl.clone();
+    url.pathname = vers;
+    url.search = "";
+    return NextResponse.redirect(url);
+  };
+
   // Rafraîchit la session et renvoie vers /login si personne n'est connecté
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user && !request.nextUrl.pathname.startsWith("/login")) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    return NextResponse.redirect(url);
+  if (!user) {
+    return chemin.startsWith("/login") ? response : redirection("/login");
+  }
+  if (chemin.startsWith("/login")) return response;
+
+  // --- Contrôle des accès selon le rôle ---
+  const { data: role } = await supabase.rpc("mon_role");
+  const gestionnaire = role === "administrateur" || role === "responsable";
+
+  if (!role) {
+    return PAGES_SANS_ROLE.includes(chemin) ? response : redirection("/acces-refuse");
+  }
+
+  if (chemin.startsWith("/utilisateurs") && role !== "administrateur") {
+    return redirection("/acces-refuse");
+  }
+
+  if (!gestionnaire && ECRANS_GESTION.some((motif) => motif.test(chemin))) {
+    return redirection("/acces-refuse");
+  }
+
+  const saisie = chemin.match(ECRAN_SAISIE);
+  if (saisie && !gestionnaire) {
+    const { data: autorise } = await supabase.rpc("peut_saisir_session", { sid: saisie[1] });
+    if (autorise !== true) return redirection("/acces-refuse");
   }
 
   return response;

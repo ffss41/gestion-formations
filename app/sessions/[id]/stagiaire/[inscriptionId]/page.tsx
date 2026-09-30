@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { dateFr } from "@/lib/sessions";
+import { monRole, estGestionnaire } from "@/lib/roles";
 import {
   STATUTS_EVAL,
   COULEURS,
@@ -55,6 +56,7 @@ export default async function FicheStagiaire({
   const { erreur, ok } = await searchParams;
   const page = `/sessions/${id}/stagiaire/${inscriptionId}`;
   const supabase = await createClient();
+  const gestionnaire = estGestionnaire(await monRole());
 
   const { data: ins } = await supabase
     .from("inscriptions")
@@ -291,7 +293,7 @@ export default async function FicheStagiaire({
             {valide ? (
               <> · <strong>validée</strong> le {dateHeureFr(ins.decision_validee_le)}</>
             ) : (
-              <> · <em>en attente de validation</em></>
+              <> · <em>en attente de validation{!gestionnaire && " par un responsable formation"}</em></>
             )}
           </p>
         )}
@@ -327,7 +329,7 @@ export default async function FicheStagiaire({
                 {ins.decision ? "Changer la proposition" : "Proposer"}
               </button>
             </form>
-            {ins.decision && (
+            {gestionnaire && ins.decision && (
               <form action={valider}>
                 <button className="rounded bg-blue-700 px-4 py-2 text-white">
                   Valider : {DECISIONS[ins.decision]}
@@ -336,22 +338,24 @@ export default async function FicheStagiaire({
             )}
           </div>
         ) : (
-          <details className="mt-4">
-            <summary className="cursor-pointer text-sm underline">Modifier la décision validée</summary>
-            <form action={modifierDecision} className="mt-3 space-y-3">
-              {selectDecision(ins.decision)}
-              <textarea
-                name="justification"
-                required
-                rows={3}
-                placeholder="Justification obligatoire"
-                className="w-full rounded border px-3 py-2 text-sm"
-              />
-              <button className="rounded border border-red-600 px-4 py-2 text-red-600">
-                Modifier la décision
-              </button>
-            </form>
-          </details>
+          gestionnaire && (
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm underline">Modifier la décision validée</summary>
+              <form action={modifierDecision} className="mt-3 space-y-3">
+                {selectDecision(ins.decision)}
+                <textarea
+                  name="justification"
+                  required
+                  rows={3}
+                  placeholder="Justification obligatoire"
+                  className="w-full rounded border px-3 py-2 text-sm"
+                />
+                <button className="rounded border border-red-600 px-4 py-2 text-red-600">
+                  Modifier la décision
+                </button>
+              </form>
+            </details>
+          )
         )}
       </section>
 

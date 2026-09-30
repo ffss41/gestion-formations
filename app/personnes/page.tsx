@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { monRole, estGestionnaire } from "@/lib/roles";
 
 function dateFr(date: string | null) {
   return date ? date.split("-").reverse().join("/") : "—";
@@ -15,6 +16,8 @@ export default async function PersonnesPage({
   const recherche = (q ?? "").replace(/[,()%]/g, "").trim();
 
   const supabase = await createClient();
+  const gestionnaire = estGestionnaire(await monRole());
+
   let requete = supabase
     .from("personnes")
     .select("*")
@@ -33,9 +36,11 @@ export default async function PersonnesPage({
       <Link href="/" className="text-sm underline">← Accueil</Link>
       <div className="my-4 flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Personnes</h1>
-        <Link href="/personnes/nouvelle" className="rounded bg-blue-700 px-4 py-2 text-white">
-          + Ajouter
-        </Link>
+        {gestionnaire && (
+          <Link href="/personnes/nouvelle" className="rounded bg-blue-700 px-4 py-2 text-white">
+            + Ajouter
+          </Link>
+        )}
       </div>
 
       <form className="mb-4 flex gap-2">
@@ -61,7 +66,11 @@ export default async function PersonnesPage({
             {personnes.map((p) => (
               <tr key={p.id} className="border-b">
                 <td className="p-2 font-medium">
-                  <Link href={`/personnes/${p.id}`} className="underline">{p.nom}</Link>
+                  {gestionnaire ? (
+                    <Link href={`/personnes/${p.id}`} className="underline">{p.nom}</Link>
+                  ) : (
+                    p.nom
+                  )}
                 </td>
                 <td className="p-2">{p.prenom}</td>
                 <td className="p-2">{dateFr(p.date_naissance)}</td>

@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { monRole, estGestionnaire } from "@/lib/roles";
 
 export default async function CataloguePage() {
   const supabase = await createClient();
+  const gestionnaire = estGestionnaire(await monRole());
+
   const { data: formations, error } = await supabase
     .from("types_formation")
     .select("*")
@@ -17,9 +20,11 @@ export default async function CataloguePage() {
       <Link href="/" className="text-sm underline">← Accueil</Link>
       <div className="my-4 flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Catalogue des formations</h1>
-        <Link href="/catalogue/nouvelle" className="rounded bg-blue-700 px-4 py-2 text-white">
-          + Nouvelle formation
-        </Link>
+        {gestionnaire && (
+          <Link href="/catalogue/nouvelle" className="rounded bg-blue-700 px-4 py-2 text-white">
+            + Nouvelle formation
+          </Link>
+        )}
       </div>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
@@ -32,7 +37,7 @@ export default async function CataloguePage() {
               <th className="p-2">Par formateur</th>
               <th className="p-2">FC tous les (mois)</th>
               <th className="p-2">Renouvelle</th>
-              <th className="p-2"></th>
+              {gestionnaire && <th className="p-2"></th>}
             </tr>
           </thead>
           <tbody>
@@ -45,9 +50,11 @@ export default async function CataloguePage() {
                 <td className="p-2">{f.stagiaires_par_formateur ?? "—"}</td>
                 <td className="p-2">{f.frequence_fc_mois ?? "—"}</td>
                 <td className="p-2">{f.renouvelle_id ? codeParId.get(f.renouvelle_id) : "—"}</td>
-                <td className="p-2">
-                  <Link href={`/catalogue/${f.id}`} className="underline">Modifier</Link>
-                </td>
+                {gestionnaire && (
+                  <td className="p-2">
+                    <Link href={`/catalogue/${f.id}`} className="underline">Modifier</Link>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { calculerPlaces, dateFr } from "@/lib/sessions";
+import { monRole, estGestionnaire } from "@/lib/roles";
 import {
   ETATS,
   aujourdhui,
@@ -32,6 +33,7 @@ export default async function Echeances({
   const filtreEtat = etat && etat in FILTRES_ETAT ? etat : "a_traiter";
   const jour = aujourdhui();
   const supabase = await createClient();
+  const gestionnaire = estGestionnaire(await monRole());
 
   // Adresse de cette page avec ses filtres, pour y revenir après une inscription
   const retour = `/echeances?etat=${filtreEtat}${diplome ? `&diplome=${diplome}` : ""}`;
@@ -104,7 +106,7 @@ export default async function Echeances({
     ]);
   }
 
-  // --- Action : inscription rapide ---
+  // --- Action : inscription rapide (réservée aux gestionnaires, la base le vérifie aussi) ---
 
   async function inscrire(formData: FormData) {
     "use server";
@@ -211,9 +213,13 @@ export default async function Echeances({
               return (
                 <tr key={`${l.personneId}-${l.formation.id}`} className="border-b">
                   <td className="p-2 font-medium">
-                    <Link href={`/personnes/${l.personneId}`} className="underline">
-                      {l.personne?.nom} {l.personne?.prenom}
-                    </Link>
+                    {gestionnaire ? (
+                      <Link href={`/personnes/${l.personneId}`} className="underline">
+                        {l.personne?.nom} {l.personne?.prenom}
+                      </Link>
+                    ) : (
+                      <>{l.personne?.nom} {l.personne?.prenom}</>
+                    )}
                   </td>
                   <td className="p-2">{l.formation.code}</td>
                   <td className="p-2">{dateFr(l.derniereValidation)}</td>
@@ -228,7 +234,7 @@ export default async function Echeances({
                       <Link href={`/sessions/${dejaInscrit.id}`} className="text-xs text-green-600 underline">
                         Inscrit(e) · {dejaInscrit.types_formation.code} du {dateFr(dejaInscrit.date_debut)}
                       </Link>
-                    ) : l.etat === "a_jour" ? (
+                    ) : l.etat === "a_jour" || !gestionnaire ? (
                       <span className="text-xs opacity-50">—</span>
                     ) : disponibles.length === 0 ? (
                       <span className="text-xs opacity-70">Aucune session de FC à venir</span>

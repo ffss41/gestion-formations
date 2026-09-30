@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { STATUTS, calculerPlaces, dateFr } from "@/lib/sessions";
+import { monRole, estGestionnaire } from "@/lib/roles";
 
 export default async function SessionsPage({
   searchParams,
@@ -10,6 +11,7 @@ export default async function SessionsPage({
   const { passees } = await searchParams;
   const aujourdhui = new Date().toISOString().slice(0, 10);
   const supabase = await createClient();
+  const gestionnaire = estGestionnaire(await monRole());
 
   let requete = supabase
     .from("sessions")
@@ -31,9 +33,11 @@ export default async function SessionsPage({
         <h1 className="text-2xl font-semibold">
           Sessions {passees ? "passées" : "à venir"}
         </h1>
-        <Link href="/sessions/nouvelle" className="rounded bg-blue-700 px-4 py-2 text-white">
-          + Nouvelle session
-        </Link>
+        {gestionnaire && (
+          <Link href="/sessions/nouvelle" className="rounded bg-blue-700 px-4 py-2 text-white">
+            + Nouvelle session
+          </Link>
+        )}
       </div>
 
       <Link href={passees ? "/sessions" : "/sessions?passees=1"} className="text-sm underline">

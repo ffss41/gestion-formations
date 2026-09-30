@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { STATUTS, calculerPlaces, dateFr } from "@/lib/sessions";
+import { monRole, estGestionnaire } from "@/lib/roles";
 
 const MESSAGES: Record<string, string> = {
   complet: "La session est complète : ajoute un formateur ou augmente la limite de salle.",
@@ -19,6 +20,9 @@ export default async function FicheSession({
   const { id } = await params;
   const { erreur } = await searchParams;
   const supabase = await createClient();
+
+  const gestionnaire = estGestionnaire(await monRole());
+  const { data: peutSaisir } = await supabase.rpc("peut_saisir_session", { sid: id });
 
   const { data: s } = await supabase
     .from("sessions")
@@ -42,16 +46,16 @@ export default async function FicheSession({
     .eq("session_id", id)
     .order("created_at");
 
-  const { data: habilites } = await supabase
-    .from("habilitations")
-    .select("personne_id, date_validite, personnes(nom, prenom)")
-    .eq("type_formation_id", s.type_formation_id);
+  const { data: habilites } = gestionnaire
+    ? await supabase
+        .from("habilitations")
+        .select("personne_id, date_validite, personnes(nom, prenom)")
+        .eq("type_formation_id", s.type_formation_id)
+    : { data: [] };
 
-  const { data: personnes } = await supabase
-    .from("personnes")
-    .select("id, nom, prenom")
-    .order("nom")
-    .order("prenom");
+  const { data: personnes } = gestionnaire
+    ? await supabase.from("personnes").select("id, nom, prenom").order("nom").order("prenom")
+    : { data: [] };
 
   const idsAffectes = new Set((affectations ?? []).map((a: any) => a.personne_id));
   const inscrits = (inscriptions ?? []).filter((i: any) => i.statut === "inscrit");
@@ -74,7 +78,7 @@ export default async function FicheSession({
   );
   const depasse = places != null && inscrits.length > places;
 
-  // --- Actions ---
+  // --- Actions (réservées aux gestionnaires, la base le vérifie aussi) ---
 
   async function changerStatut(formData: FormData) {
     "use server";
@@ -189,9 +193,11 @@ export default async function FicheSession({
         <h1 className="text-2xl font-semibold">
           {tf?.code} — {dateFr(debut)}{fin !== debut && ` → ${dateFr(fin)}`}
         </h1>
-        <Link href={`/sessions/${id}/modifier`} className="shrink-0 rounded border px-3 py-1 text-sm">
-          Modifier
-        </Link>
+        {gestionnaire && (
+          <Link href={`/sessions/${id}/modifier`} className="shrink-0 rounded border px-3 py-1 text-sm">
+            Modifier
+          </Link>
+        )}
       </div>
       <p className="text-sm opacity-70">
         {tf?.libelle}
@@ -205,13 +211,13 @@ export default async function FicheSession({
           {MESSAGES[erreur]}
         </p>
       )}
-      {depasse && (
+      {gestionnaire && depasse && (
         <p className="mt-4 rounded border border-red-600 p-3 text-sm text-red-600">
           Attention : {inscrits.length} inscrits pour {places} places. Ajoute un formateur ou
           désinscris des stagiaires.
         </p>
       )}
-      {places == null && (
+      {gestionnaire && places == null && (
         <p className="mt-4 rounded border p-3 text-sm">
           Le ratio stagiaires par formateur n'est pas renseigné pour {tf?.code} dans le catalogue :
           les places ne peuvent pas être calculées.
@@ -219,28 +225,34 @@ export default async function FicheSession({
       )}
 
       {/* Statut */}
-      <form action={changerStatut} className="mt-6 flex items-center gap-2">
-        <span className="text-sm">Statut :</span>
-        <select name="statut" defaultValue={s.statut} className="rounded border px-3 py-2">
-          {Object.entries(STATUTS).map(([valeur, libelle]) => (
-            <option key={valeur} value={valeur}>{libelle}</option>
-          ))}
-        </select>
-        <button className="rounded border px-4 py-2">Changer</button>
-      </form>
+      {gestionnaire ? (
+        <form action={changerStatut} className="mt-6 flex items-center gap-2">
+          <span className="text-sm">Statut :</span>
+          <select name="statut" defaultValue={s.statut} className="rounded border px-3 py-2">
+            {Object.entries(STATUTS).map(([valeur, libelle]) => (
+              <option key={valeur} value={valeur}>{libelle}</option>
+            ))}
+          </select>
+          <button className="rounded border px-4 py-2">Changer</button>
+        </form>
+      ) : (
+        <p className="mt-6 text-sm"><strong>Statut :</strong> {STATUTS[s.statut]}</p>
+      )}
 
       {/* Pendant la formation */}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link href={`/sessions/${id}/appel`} className="rounded bg-blue-700 px-4 py-2 text-white">
-          Faire l'appel
-        </Link>
-        <Link href={`/sessions/${id}/grille`} className="rounded border px-4 py-2">
-          Suivi pédagogique
-        </Link>
-        <Link href={`/sessions/${id}/cas-concrets`} className="rounded border px-4 py-2">
-          Cas concrets
-        </Link>
-      </div>
+      {peutSaisir === true && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href={`/sessions/${id}/appel`} className="rounded bg-blue-700 px-4 py-2 text-white">
+            Faire l'appel
+          </Link>
+          <Link href={`/sessions/${id}/grille`} className="rounded border px-4 py-2">
+            Suivi pédagogique
+          </Link>
+          <Link href={`/sessions/${id}/cas-concrets`} className="rounded border px-4 py-2">
+            Cas concrets
+          </Link>
+        </div>
+      )}
 
       {/* Documents */}
       <div className="mt-4 rounded-lg border p-3">
@@ -261,66 +273,73 @@ export default async function FicheSession({
               {a.personnes?.nom} {a.personnes?.prenom}
               {a.role === "referent" && <strong> · référent</strong>}
             </span>
-            <form action={retirerFormateur}>
-              <input type="hidden" name="affectation_id" value={a.id} />
-              <button className="text-red-600 underline">Retirer</button>
-            </form>
+            {gestionnaire && (
+              <form action={retirerFormateur}>
+                <input type="hidden" name="affectation_id" value={a.id} />
+                <button className="text-red-600 underline">Retirer</button>
+              </form>
+            )}
           </li>
         ))}
         {affectations?.length === 0 && <li className="p-2 text-sm opacity-70">Aucun formateur.</li>}
       </ul>
 
-      {formateursPossibles.length > 0 ? (
-        <form action={ajouterFormateur} className="flex flex-wrap gap-2">
-          <select name="personne_id" required className="flex-1 rounded border px-3 py-2">
-            {formateursPossibles.map((h: any) => (
-              <option key={h.personne_id} value={h.personne_id}>
-                {h.personnes?.nom} {h.personnes?.prenom}
-              </option>
-            ))}
-          </select>
-          <select name="role" className="rounded border px-3 py-2">
-            <option value="formateur">Formateur</option>
-            <option value="referent">Référent</option>
-          </select>
-          <button className="rounded border px-4 py-2">Affecter</button>
-        </form>
-      ) : (
-        <p className="text-sm opacity-70">
-          Aucun autre formateur habilité et à jour pour {tf?.code}.
-        </p>
-      )}
+      {gestionnaire &&
+        (formateursPossibles.length > 0 ? (
+          <form action={ajouterFormateur} className="flex flex-wrap gap-2">
+            <select name="personne_id" required className="flex-1 rounded border px-3 py-2">
+              {formateursPossibles.map((h: any) => (
+                <option key={h.personne_id} value={h.personne_id}>
+                  {h.personnes?.nom} {h.personnes?.prenom}
+                </option>
+              ))}
+            </select>
+            <select name="role" className="rounded border px-3 py-2">
+              <option value="formateur">Formateur</option>
+              <option value="referent">Référent</option>
+            </select>
+            <button className="rounded border px-4 py-2">Affecter</button>
+          </form>
+        ) : (
+          <p className="text-sm opacity-70">
+            Aucun autre formateur habilité et à jour pour {tf?.code}.
+          </p>
+        ))}
 
       {/* Stagiaires */}
       <h2 className="mb-2 mt-10 text-xl font-semibold">
         Stagiaires ({inscrits.length} / {places ?? "?"})
       </h2>
       <ul className="mb-4 divide-y rounded border">
-        {(inscriptions ?? []).map((i: any) => (
-          <li key={i.id} className={`flex items-center justify-between p-2 text-sm ${i.statut === "annule" ? "opacity-50" : ""}`}>
-            <span>
-              {i.personnes?.nom} {i.personnes?.prenom}
-              {i.statut === "annule" && " (désinscrit)"}
-            </span>
-            {i.statut === "inscrit" && (
-              <form action={desinscrire}>
-                <input type="hidden" name="inscription_id" value={i.id} />
-                <button className="text-red-600 underline">Désinscrire</button>
-              </form>
-            )}
-          </li>
-        ))}
-        {inscriptions?.length === 0 && <li className="p-2 text-sm opacity-70">Aucun stagiaire.</li>}
+        {(inscriptions ?? [])
+          .filter((i: any) => gestionnaire || i.statut === "inscrit")
+          .map((i: any) => (
+            <li key={i.id} className={`flex items-center justify-between p-2 text-sm ${i.statut === "annule" ? "opacity-50" : ""}`}>
+              <span>
+                {i.personnes?.nom} {i.personnes?.prenom}
+                {i.statut === "annule" && " (désinscrit)"}
+              </span>
+              {gestionnaire && i.statut === "inscrit" && (
+                <form action={desinscrire}>
+                  <input type="hidden" name="inscription_id" value={i.id} />
+                  <button className="text-red-600 underline">Désinscrire</button>
+                </form>
+              )}
+            </li>
+          ))}
+        {inscrits.length === 0 && <li className="p-2 text-sm opacity-70">Aucun stagiaire.</li>}
       </ul>
 
-      <form action={inscrire} className="flex gap-2">
-        <select name="personne_id" required className={champ}>
-          {stagiairesPossibles.map((p: any) => (
-            <option key={p.id} value={p.id}>{p.nom} {p.prenom}</option>
-          ))}
-        </select>
-        <button className="rounded bg-blue-700 px-4 py-2 text-white">Inscrire</button>
-      </form>
+      {gestionnaire && (
+        <form action={inscrire} className="flex gap-2">
+          <select name="personne_id" required className={champ}>
+            {stagiairesPossibles.map((p: any) => (
+              <option key={p.id} value={p.id}>{p.nom} {p.prenom}</option>
+            ))}
+          </select>
+          <button className="rounded bg-blue-700 px-4 py-2 text-white">Inscrire</button>
+        </form>
+      )}
     </main>
   );
 }
