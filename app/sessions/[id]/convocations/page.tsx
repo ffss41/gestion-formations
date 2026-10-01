@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { dateFr } from "@/lib/sessions";
 import { ASSOCIATION } from "@/lib/association";
-import BoutonImprimer from "@/components/BoutonImprimer";
+import PdfConvocations from "@/components/PdfConvocations";
 
 function trierParNom(liste: any[]) {
   return [...liste].sort((a, b) =>
@@ -41,32 +41,40 @@ export default async function Convocations({
 
   // Une seule convocation si un stagiaire est choisi, sinon toutes
   const aImprimer = stagiaire ? tous.filter((i: any) => i.id === stagiaire) : tous;
+  const destinataires = aImprimer.map((i: any) => `${i.personnes?.prenom} ${i.personnes?.nom}`);
 
   const aujourdhui = new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
   const surUnJour = s.date_debut === s.date_fin;
 
   return (
     <main className="min-h-screen bg-white p-6 text-black">
-      {/* A4 portrait à l'impression */}
-      <style>{`@page { size: A4 portrait; margin: 15mm; }`}</style>
-
-      {/* ----- Écran uniquement ----- */}
-      <div className="mb-8 space-y-4 print:hidden">
+      {/* ----- Commandes ----- */}
+      <div className="mb-8 space-y-4">
         <div className="flex items-center gap-4">
           <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
-          <BoutonImprimer />
+          <PdfConvocations
+            code={tf?.code ?? ""}
+            libelle={tf?.libelle ?? ""}
+            dureeHeures={tf?.duree_heures ?? null}
+            dateDebut={s.date_debut}
+            dateFin={s.date_fin}
+            horaires={s.horaires}
+            lieu={s.lieu}
+            notes={s.notes}
+            destinataires={destinataires}
+          />
         </div>
         <p className="text-sm">
           {stagiaire
             ? "Une seule convocation affichée."
-            : `${tous.length} convocation(s) : une par page à l'impression.`}{" "}
+            : `${tous.length} convocation(s) : une par page dans le PDF.`}{" "}
           {stagiaire && (
             <Link href={`/sessions/${id}/convocations`} className="underline">Afficher toutes</Link>
           )}
         </p>
         {!stagiaire && tous.length > 0 && (
           <details className="text-sm">
-            <summary className="cursor-pointer underline">Imprimer une seule convocation</summary>
+            <summary className="cursor-pointer underline">Une seule convocation</summary>
             <ul className="mt-2 list-disc pl-6">
               {tous.map((i: any) => (
                 <li key={i.id}>
@@ -82,13 +90,11 @@ export default async function Convocations({
         <hr />
       </div>
 
-      {/* ----- Convocations ----- */}
+      {/* ----- Aperçu des convocations ----- */}
       {aImprimer.map((i: any, index: number) => (
         <article
           key={i.id}
-          className={`mx-auto max-w-2xl text-sm leading-relaxed ${
-            index < aImprimer.length - 1 ? "mb-16 break-after-page print:mb-0" : ""
-          }`}
+          className={`mx-auto max-w-2xl text-sm leading-relaxed ${index < aImprimer.length - 1 ? "mb-16" : ""}`}
         >
           <header className="mb-10">
             <p className="font-semibold">{ASSOCIATION.nomComplet}</p>

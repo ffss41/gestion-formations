@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { dateFr } from "@/lib/sessions";
 import { ASSOCIATION } from "@/lib/association";
 import { chargerReferentiel, statutChapitre, type Statut } from "@/lib/referentiel";
-import BoutonImprimer from "@/components/BoutonImprimer";
+import PdfProcesVerbal from "@/components/PdfProcesVerbal";
 
 function trierParNom(liste: any[]) {
   return [...liste].sort((a, b) =>
@@ -89,20 +89,44 @@ export default async function ProcesVerbal({
   const nbNonAptes = stagiaires.filter((i: any) => i.decision === "non_apte" && i.decision_validee_le).length;
   const nbSansDecision = stagiaires.length - nbAptes - nbNonAptes;
 
+  // Données prêtes à être envoyées au bouton PDF
+  const lignesPdf = lignes.map(({ i, chapitresAcquis, absences, saisies, nbCas, casAtteints }) => ({
+    nom: i.personnes?.nom ?? "",
+    prenom: i.personnes?.prenom ?? "",
+    naissance: dateFr(i.personnes?.date_naissance),
+    absences: saisies === 0 ? "—" : String(absences),
+    chapitres: chapitres.length === 0 ? "—" : `${chapitresAcquis} / ${chapitres.length}`,
+    cas: nbCas === 0 ? "—" : `${casAtteints} / ${nbCas}`,
+    decision: i.decision ?? null,
+    validee: !!i.decision_validee_le,
+  }));
+  const nomsFormateurs = formateurs.map(
+    (a: any) => `${a.personnes?.nom} ${a.personnes?.prenom}${a.role === "referent" ? " (référent)" : ""}`
+  );
+
   const cellule = "border border-black p-1";
 
   return (
     <main className="min-h-screen bg-white p-6 text-black">
-      {/* A4 portrait à l'impression */}
-      <style>{`@page { size: A4 portrait; margin: 12mm; }`}</style>
-
-      <div className="mb-6 flex items-center gap-4 print:hidden">
+      <div className="mb-6 flex items-center gap-4">
         <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
-        <BoutonImprimer />
+        <PdfProcesVerbal
+          code={tf?.code ?? ""}
+          libelle={tf?.libelle ?? ""}
+          dureeHeures={tf?.duree_heures ?? null}
+          dateDebut={s.date_debut}
+          dateFin={s.date_fin}
+          horaires={s.horaires}
+          lieu={s.lieu}
+          referentiel={(s as any).referentiels?.libelle ?? "?"}
+          formateurs={nomsFormateurs}
+          referent={referent ? `${referent.personnes?.nom} ${referent.personnes?.prenom}` : null}
+          lignes={lignesPdf}
+        />
       </div>
 
       {nbSansDecision > 0 && (
-        <p className="mb-6 rounded border border-amber-500 p-3 text-sm text-amber-700 print:hidden">
+        <p className="mb-6 rounded border border-amber-500 p-3 text-sm text-amber-700">
           ⚠ {nbSansDecision} stagiaire(s) sans décision validée. Le procès-verbal est incomplet.
         </p>
       )}
@@ -125,12 +149,7 @@ export default async function ProcesVerbal({
         {s.lieu && <p><strong>Lieu :</strong> {s.lieu}</p>}
         <p><strong>Référentiel :</strong> version « {(s as any).referentiels?.libelle ?? "?"} »</p>
         <p>
-          <strong>Formateurs :</strong>{" "}
-          {formateurs.length === 0
-            ? "aucun"
-            : formateurs
-                .map((a: any) => `${a.personnes?.nom} ${a.personnes?.prenom}${a.role === "referent" ? " (référent)" : ""}`)
-                .join(", ")}
+          <strong>Formateurs :</strong> {nomsFormateurs.length === 0 ? "aucun" : nomsFormateurs.join(", ")}
         </p>
       </section>
 
@@ -155,34 +174,28 @@ export default async function ProcesVerbal({
           </tr>
         </thead>
         <tbody>
-          {lignes.map(({ i, chapitresAcquis, absences, saisies, nbCas, casAtteints }) => (
-            <tr key={i.id}>
-              <td className={cellule}>{i.personnes?.nom}</td>
-              <td className={cellule}>{i.personnes?.prenom}</td>
-              <td className={`${cellule} text-center`}>{dateFr(i.personnes?.date_naissance)}</td>
-              <td className={`${cellule} text-center`}>
-                {saisies === 0 ? "—" : absences}
-              </td>
-              <td className={`${cellule} text-center`}>
-                {chapitres.length === 0 ? "—" : `${chapitresAcquis} / ${chapitres.length}`}
-              </td>
-              <td className={`${cellule} text-center`}>
-                {nbCas === 0 ? "—" : `${casAtteints} / ${nbCas}`}
-              </td>
+          {lignesPdf.map((l, index) => (
+            <tr key={index}>
+              <td className={cellule}>{l.nom}</td>
+              <td className={cellule}>{l.prenom}</td>
+              <td className={`${cellule} text-center`}>{l.naissance}</td>
+              <td className={`${cellule} text-center`}>{l.absences}</td>
+              <td className={`${cellule} text-center`}>{l.chapitres}</td>
+              <td className={`${cellule} text-center`}>{l.cas}</td>
               <td className={`${cellule} text-center font-semibold`}>
-                {!i.decision
+                {!l.decision
                   ? "—"
-                  : `${i.decision === "apte" ? "Apte" : "Non apte"}${i.decision_validee_le ? "" : " (non validée)"}`}
+                  : `${l.decision === "apte" ? "Apte" : "Non apte"}${l.validee ? "" : " (non validée)"}`}
               </td>
             </tr>
           ))}
-          {lignes.length === 0 && (
+          {lignesPdf.length === 0 && (
             <tr><td colSpan={7} className={cellule}>Aucun stagiaire inscrit.</td></tr>
           )}
         </tbody>
       </table>
 
-      <section className="grid grid-cols-2 gap-8 text-sm break-inside-avoid">
+      <section className="grid grid-cols-2 gap-8 text-sm">
         <div>
           <p className="font-semibold">Le formateur référent</p>
           <p>{referent ? `${referent.personnes?.nom} ${referent.personnes?.prenom}` : "Nom :"}</p>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { dateFr } from "@/lib/sessions";
 import { ASSOCIATION } from "@/lib/association";
-import BoutonImprimer from "@/components/BoutonImprimer";
+import PdfEmargement from "@/components/PdfEmargement";
 
 // Liste tous les jours entre deux dates (incluses)
 function joursEntre(debut: string, fin: string) {
@@ -56,6 +56,12 @@ export default async function Emargement({
   const jours = joursEntre(s.date_debut, s.date_fin);
   const tf = (s as any).types_formation;
 
+  // Noms prêts à être envoyés au bouton PDF
+  const nomsStagiaires = stagiaires.map((i: any) => `${i.personnes?.nom} ${i.personnes?.prenom}`);
+  const nomsFormateurs = formateurs.map(
+    (a: any) => `${a.personnes?.nom} ${a.personnes?.prenom}${a.role === "referent" ? " (référent)" : ""}`
+  );
+
   const enTeteJours = (
     <>
       <tr>
@@ -93,12 +99,19 @@ export default async function Emargement({
 
   return (
     <main className="min-h-screen bg-white p-6 text-black">
-      {/* A4 paysage à l'impression */}
-      <style>{`@page { size: A4 landscape; margin: 10mm; }`}</style>
-
-      <div className="mb-6 flex items-center gap-4 print:hidden">
+      <div className="mb-6 flex items-center gap-4">
         <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
-        <BoutonImprimer />
+        <PdfEmargement
+          code={tf?.code ?? ""}
+          libelle={tf?.libelle ?? ""}
+          dateDebut={s.date_debut}
+          dateFin={s.date_fin}
+          horaires={s.horaires}
+          lieu={s.lieu}
+          jours={jours}
+          stagiaires={nomsStagiaires}
+          formateurs={nomsFormateurs}
+        />
       </div>
 
       <header className="mb-4 flex justify-between gap-4 text-sm">
@@ -129,7 +142,7 @@ export default async function Emargement({
         </tbody>
       </table>
 
-      <h2 className="mb-1 font-semibold break-before-avoid">Formateurs</h2>
+      <h2 className="mb-1 font-semibold">Formateurs</h2>
       <table className="w-full border-collapse text-xs">
         <thead>{enTeteJours}</thead>
         <tbody>
