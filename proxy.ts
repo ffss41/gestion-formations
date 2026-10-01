@@ -7,6 +7,7 @@ const ECRANS_GESTION = [
   /^\/personnes\/.+/,            // création et fiches personnes
   /^\/sessions\/nouvelle$/,
   /^\/sessions\/[^/]+\/modifier$/,
+  /^\/salles/,                   // salles de formation et plans d'accès
 ];
 
 // Écrans de saisie d'une session : gestionnaires ou formateurs affectés

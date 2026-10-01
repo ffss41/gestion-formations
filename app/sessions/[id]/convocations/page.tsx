@@ -39,6 +39,22 @@ export default async function Convocations({
     .eq("statut", "inscrit");
   const tous = trierParNom(inscriptions ?? []);
 
+  // Salles actives, avec l'adresse publique de leur plan
+  const { data: sallesData } = await supabase
+    .from("salles")
+    .select("id, nom, adresse, indications, plan_chemin")
+    .eq("actif", true)
+    .order("nom");
+  const salles = (sallesData ?? []).map((salle: any) => ({
+    id: salle.id,
+    nom: salle.nom,
+    adresse: salle.adresse,
+    indications: salle.indications,
+    planUrl: salle.plan_chemin
+      ? supabase.storage.from("plans-acces").getPublicUrl(salle.plan_chemin).data.publicUrl
+      : null,
+  }));
+
   // Une seule convocation si un stagiaire est choisi, sinon toutes
   const aImprimer = stagiaire ? tous.filter((i: any) => i.id === stagiaire) : tous;
   const destinataires = aImprimer.map((i: any) => `${i.personnes?.prenom} ${i.personnes?.nom}`);
@@ -62,6 +78,7 @@ export default async function Convocations({
             lieu={s.lieu}
             notes={s.notes}
             destinataires={destinataires}
+            salles={salles}
           />
         </div>
         <p className="text-sm">

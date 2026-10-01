@@ -18,6 +18,7 @@ export default async function EnTete() {
   if (!user) return null;
 
   const { data: role } = await supabase.rpc("mon_role");
+  const gestionnaire = role === "administrateur" || role === "responsable";
 
   async function seDeconnecter() {
     "use server";
@@ -31,6 +32,7 @@ export default async function EnTete() {
     { href: "/echeances", libelle: "Formations continues" },
     { href: "/personnes", libelle: "Personnes" },
     { href: "/catalogue", libelle: "Catalogue" },
+    ...(gestionnaire ? [{ href: "/salles", libelle: "Salles" }] : []),
     ...(role === "administrateur" ? [{ href: "/utilisateurs", libelle: "Utilisateurs" }] : []),
   ];
 
