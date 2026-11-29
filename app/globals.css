@@ -72,12 +72,17 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Chaque écran devient une carte blanche */
+  /* Chaque écran devient une carte blanche (nouveau style : bordure fine, sans ombre) */
   main {
     background: #ffffff;
-    border-radius: 0.75rem;
-    box-shadow: 0 1px 3px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.04);
-    margin: 1.5rem 1rem;
+    border: 1px solid #e3e8f1;
+    border-radius: 14px;
+    margin: 1rem 0.75rem;
+  }
+  @media (min-width: 1024px) {
+    main {
+      margin: 2rem 2.5rem;
+    }
   }
 
   h1,
@@ -99,7 +104,7 @@
 
   /* Tableaux */
   thead tr {
-    background: #eef2f9;
+    background: #f1f4fa;
   }
   th {
     color: var(--ffss-marine);
