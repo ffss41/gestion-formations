@@ -2,12 +2,13 @@
 
 import { usePathname } from "next/navigation";
 
-// Pages du planning et du simulateur : elles ont leur propre en-tête
-const PAGES_PLANNING = ["/admin", "/app", "/portail", "/simulateur"];
+// Pages affichées en plein écran, sans le menu latéral :
+// connexion, appli des secouristes, exercices en cours du simulateur
+const PLEIN_ECRAN = ["/login", "/app", "/simulateur/animateur", "/simulateur/stagiaire"];
 
 export default function MasquerSurPlanning({ children }: { children: React.ReactNode }) {
   const chemin = usePathname() || "";
-  const estPlanning = PAGES_PLANNING.some((p) => chemin === p || chemin.startsWith(p + "/"));
-  if (estPlanning) return null;
+  const pleinEcran = PLEIN_ECRAN.some((p) => chemin === p || chemin.startsWith(p + "/"));
+  if (pleinEcran) return null;
   return <>{children}</>;
 }
