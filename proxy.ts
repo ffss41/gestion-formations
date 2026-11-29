@@ -16,7 +16,15 @@ const ECRAN_SAISIE = /^\/sessions\/([0-9a-f-]{36})\/(appel|grille|stagiaire|cas-
 // Pages accessibles sans rôle
 const PAGES_SANS_ROLE = ["/", "/compte", "/acces-refuse"];
 
+// Pages du planning : elles gèrent elles-mêmes leurs accès
+// (secouristes : code + téléphone, Traccar : identifiant du véhicule, responsables : rôles du planning)
+const PAGES_PLANNING = /^\/(admin|app|api|icone|portail)(\/|$)|^\/manifest\.webmanifest$/;
+
 export async function proxy(request: NextRequest) {
+  if (PAGES_PLANNING.test(request.nextUrl.pathname)) {
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

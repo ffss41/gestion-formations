@@ -17,7 +17,10 @@ export default async function EnTete() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: role } = await supabase.rpc("mon_role");
+  const [{ data: role }, { data: accesPlanning }] = await Promise.all([
+    supabase.rpc("mon_role"),
+    supabase.rpc("planning_est_responsable"),
+  ]);
   const gestionnaire = role === "administrateur" || role === "responsable";
 
   async function seDeconnecter() {
@@ -34,6 +37,7 @@ export default async function EnTete() {
     { href: "/catalogue", libelle: "Catalogue" },
     ...(gestionnaire ? [{ href: "/salles", libelle: "Salles" }] : []),
     ...(role === "administrateur" ? [{ href: "/utilisateurs", libelle: "Utilisateurs" }] : []),
+    ...(accesPlanning === true ? [{ href: "/admin/planning", libelle: "Planning DPS" }] : []),
   ];
 
   return (
@@ -49,7 +53,7 @@ export default async function EnTete() {
           </span>
         </Link>
 
-        {role && <LiensNav liens={liens} />}
+        {(role || accesPlanning === true) && <LiensNav liens={role ? liens : liens.filter((l) => l.href === "/admin/planning")} />}
 
         <div className="ml-auto flex items-center gap-3.5 text-sm">
           <Link href="/compte" className="flex items-center gap-2 text-white no-underline hover:text-white">

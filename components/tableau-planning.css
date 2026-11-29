@@ -1,0 +1,393 @@
+.tp-zone {
+  margin-bottom: 26px;
+}
+
+.tp-conteneur {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Le tableau prend la taille de son contenu */
+.tp {
+  border-collapse: collapse;
+  table-layout: auto;
+  width: auto;
+  font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+  font-size: 13px;
+  color: #000;
+  background: white;
+}
+
+.tp th,
+.tp td {
+  border: 1px solid #a6a6a6;
+  padding: 2px 6px;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+/* Textes : jamais de retour à la ligne automatique,
+   seulement là où on a appuyé sur Entrée dans le formulaire */
+.tp-txt,
+.tp-txt.court,
+.tp-txt.moyen,
+.tp-txt.long {
+  white-space: pre;
+  max-width: none;
+  margin: 0 auto;
+}
+
+/* Titre du mois et en-têtes */
+.tp-titre-mois td {
+  font-size: 26px;
+  color: #e00000;
+  padding: 2px;
+  border: 2px solid #4472c4;
+}
+
+.tp-entetes th {
+  background: #dce6f1;
+  color: #2f6eba;
+  font-weight: 400;
+  font-size: 11px;
+  padding: 3px 6px;
+}
+
+/* Double bande turquoise entre les événements */
+.tp-separateur td {
+  height: 10px;
+  padding: 0;
+  border-left: none;
+  border-right: none;
+  background: linear-gradient(#3fbfc4 0 38%, #ffffff 38% 62%, #3fbfc4 62% 100%);
+}
+
+/* Colonne DATES */
+.tp-date {
+  font-size: 13px;
+}
+
+.tp-date-boites {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.tp-jour {
+  background: #1f3fd1;
+  color: #fff;
+  padding: 1px 4px;
+}
+
+.tp-annee {
+  background: #e00000;
+  color: #fff;
+  padding: 1px 4px;
+}
+
+.tp-semaine {
+  margin-top: 4px;
+}
+
+.tp-au {
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* Annulé */
+.tp-annule .tp-date {
+  background: #ff0000;
+}
+
+.tp-annule td {
+  text-decoration: line-through;
+}
+
+.tp-annule td.tp-statut {
+  text-decoration: none;
+}
+
+/* Manifestation / lieu */
+.tp-manif,
+.tp-lieu {
+  font-size: 13px;
+  padding: 3px 6px;
+}
+
+.tp-sous-titre {
+  font-size: 13px;
+}
+
+.tp-lieu-precis {
+  color: #1f4ea8;
+  text-decoration: underline;
+  font-style: italic;
+}
+
+.tp-tenue {
+  color: #e00000;
+  font-style: italic;
+  margin-top: 3px;
+}
+
+.tp-externes {
+  margin-top: 3px;
+}
+
+.tp-horaires {
+  font-size: 13px;
+}
+
+/* Personnes inscrites : case cyan, nom noir, rôle en petit rouge (comme le Sheet) */
+.tp-personne {
+  background: #00ffff;
+  color: #000;
+  font-size: 13px;
+  height: 20px;
+}
+
+.tp-personne small,
+.tp-participant small {
+  color: #e00000;
+  font-size: 10px;
+}
+
+/* Renfort extérieur (ex : FFSS 89) : case orange clair, texte gras noir */
+.tp-externe {
+  background: #ffe699 !important;
+  color: #000 !important;
+  font-weight: 700;
+}
+
+/* Excusé (*) : case blanche, tout en gras, rôle et * en rouge */
+.tp-excuse {
+  background: #ffffff !important;
+  color: #000 !important;
+  font-weight: 700;
+}
+
+.tp-excuse small,
+.tp-excuse .tp-symbole {
+  color: #e00000;
+  font-weight: 700;
+}
+
+/* En attente (?) : case orange, tout en gras, rôle et ? en rouge */
+.tp-attente {
+  background: #ffc000 !important;
+  color: #000 !important;
+  font-weight: 700;
+}
+
+.tp-attente small,
+.tp-attente .tp-symbole {
+  color: #e00000;
+  font-weight: 700;
+}
+
+.tp-vide {
+  background: #d9d9d9;
+  min-width: 70px;
+  height: 20px;
+}
+
+.tp-hors-places {
+  background: #ffff00;
+  border-color: #ffff00 !important;
+  min-width: 70px;
+  height: 20px;
+}
+
+.tp-absent {
+  color: #e00000 !important;
+}
+
+.tp-moi {
+  background: #c6efce !important;
+  font-weight: 700;
+  outline: 2px solid #2e9e44;
+  outline-offset: -2px;
+}
+
+.tp-fonction {
+  background: #d8e4bc;
+  font-size: 12px;
+  height: 20px;
+}
+
+/* Bande jaune des consignes */
+.tp-consigne {
+  background: #ffff00;
+  color: #e00000;
+  font-size: 13px;
+  padding: 3px 6px;
+}
+
+/* Véhicules sur 2 colonnes pour garder des lignes fines */
+.tp-vehicules {
+  color: #1f4e9e;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.tp-vehicules-grille {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 10px;
+  justify-content: center;
+  line-height: 1.3;
+}
+
+.tp-infos {
+  text-align: left;
+  font-size: 13px;
+}
+
+/* Cases à cocher */
+.tp-case {
+  padding: 2px 8px;
+}
+
+.tp-coche {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #000;
+  border-radius: 3px;
+  font-weight: 900;
+  font-size: 14px;
+  background: #fff;
+  color: #fff;
+  padding: 0;
+}
+
+.tp-coche.oui {
+  background: #000;
+}
+
+button.tp-coche {
+  cursor: pointer;
+}
+
+/* Colonne DIVERS (compacte) */
+.tp-statut {
+  font-weight: 800;
+  font-size: 16px;
+  padding: 2px 6px;
+}
+
+.tp-alertes {
+  font-size: 10px;
+  font-weight: 600;
+  color: #8b0000;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 4px;
+  padding: 2px 3px;
+  margin-top: 3px;
+  text-align: left;
+  white-space: normal;
+  max-width: 170px;
+}
+
+.tp-actions {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.tp-actions button {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+/* Bloc formation */
+.tp-entete-formation th {
+  background: #595959;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px 6px;
+}
+
+.tp-participant {
+  background: #00ffff;
+  color: #1f4ea8;
+  font-size: 12px;
+  height: 20px;
+}
+
+.tp-f-lieu,
+.tp-f-dates {
+  font-size: 13px;
+}
+
+.tp-formateurs {
+  background: #fce4d6;
+  text-align: left;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.tp-f-infos {
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+.tp-f-legende {
+  margin-top: 6px;
+  color: #1f4ea8;
+}
+
+.tp-aucun {
+  padding: 20px !important;
+  color: #777;
+}
+
+/* Mission préfecture : case blanche du mois (drapeau bleu / blanc / rouge) */
+.tp-mois-blanc {
+  background: #ffffff;
+  color: #000;
+  border: 1px solid #999;
+  padding: 0 4px;
+}
+
+.tp-prefecture {
+  font-weight: 700;
+}
+
+
+/* Formation continue : lieu et horaires écrits à la verticale (de bas en haut) */
+.tp-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: pre;
+  margin: 0 auto;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Formation continue : excusé barré */
+.tp-participant.tp-excuse {
+  text-decoration: line-through;
+}
+
+/* "ext" en rouge devant un renfort extérieur */
+.tp-ext {
+  color: #e00000;
+  font-weight: 400;
+  margin-right: 3px;
+}

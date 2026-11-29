@@ -19,6 +19,7 @@ const MESSAGES: Record<string, { texte: string; erreur?: boolean }> = {
   mdp_court: { texte: "Le mot de passe doit contenir au moins 10 caractères.", erreur: true },
   soi_meme: { texte: "Tu ne peux pas retirer ton propre rôle d'administrateur ni supprimer ton propre compte.", erreur: true },
   personne_liee: { texte: "Cette fiche personne est déjà reliée à un autre compte.", erreur: true },
+  sans_acces: { texte: "Choisis un rôle formations ou coche « Accès au planning » : sinon le compte ne sert à rien.", erreur: true },
   suppression_impossible: {
     texte: "Ce compte a déjà saisi des données : il ne peut pas être supprimé. Passe-le plutôt en « Aucun accès ».",
     erreur: true,
@@ -37,6 +38,21 @@ async function verifierAdmin() {
 function texteOuVide(valeur: FormDataEntryValue | null) {
   const texte = String(valeur ?? "").trim();
   return texte === "" ? null : texte;
+}
+
+// Donne ou retire l'accès au planning (table planning_responsables)
+async function reglerAccesPlanning(userId: string, email: string | null, acces: boolean) {
+  const admin = createAdminClient();
+  if (acces) {
+    // ignoreDuplicates : si l'accès existe déjà, on ne touche à rien
+    const { error } = await admin
+      .from("planning_responsables")
+      .upsert({ user_id: userId, email, roles: ["RESPONSABLE"] }, { onConflict: "user_id", ignoreDuplicates: true });
+    if (error) throw new Error(error.message);
+  } else {
+    const { error } = await admin.from("planning_responsables").delete().eq("user_id", userId);
+    if (error) throw new Error(error.message);
+  }
 }
 
 export default async function Utilisateurs({
@@ -68,6 +84,10 @@ export default async function Utilisateurs({
   const profils = new Map((profilsData ?? []).map((p: any) => [p.user_id, p]));
   const personnesLiees = new Set((profilsData ?? []).map((p: any) => p.personne_id).filter(Boolean));
 
+  // Comptes qui ont accès au planning
+  const { data: planningData } = await admin.from("planning_responsables").select("user_id");
+  const accesPlanning = new Set((planningData ?? []).map((p: any) => p.user_id));
+
   const { data: personnes } = await supabase
     .from("personnes")
     .select("id, nom, prenom")
@@ -83,8 +103,10 @@ export default async function Utilisateurs({
     const motDePasse = String(formData.get("mot_de_passe") ?? "");
     const role = String(formData.get("role"));
     const personneId = texteOuVide(formData.get("personne_id"));
+    const planning = formData.get("planning") === "on";
     if (motDePasse.length < 10) redirect("/utilisateurs?message=mdp_court");
-    if (!(role in ROLES)) redirect("/utilisateurs");
+    if (!(role in ROLES) && role !== "aucun") redirect("/utilisateurs");
+    if (role === "aucun" && !planning) redirect("/utilisateurs?message=sans_acces");
 
     const admin = createAdminClient();
     const { data, error } = await admin.auth.admin.createUser({
@@ -97,16 +119,20 @@ export default async function Utilisateurs({
       throw new Error(error.message);
     }
 
-    const supabase = await createClient();
-    const { error: e2 } = await supabase
-      .from("profils")
-      .insert({ user_id: data.user.id, role, personne_id: personneId });
-    if (e2) {
-      // Annule la création du compte si le profil n'a pas pu être créé
-      await admin.auth.admin.deleteUser(data.user.id);
-      if (e2.code === "23505") redirect("/utilisateurs?message=personne_liee");
-      throw new Error(e2.message);
+    if (role !== "aucun") {
+      const supabase = await createClient();
+      const { error: e2 } = await supabase
+        .from("profils")
+        .insert({ user_id: data.user.id, role, personne_id: personneId });
+      if (e2) {
+        // Annule la création du compte si le profil n'a pas pu être créé
+        await admin.auth.admin.deleteUser(data.user.id);
+        if (e2.code === "23505") redirect("/utilisateurs?message=personne_liee");
+        throw new Error(e2.message);
+      }
     }
+
+    if (planning) await reglerAccesPlanning(data.user.id, email, true);
     redirect("/utilisateurs?message=cree");
   }
 
@@ -114,13 +140,15 @@ export default async function Utilisateurs({
     "use server";
     const moi = await verifierAdmin();
     const userId = String(formData.get("user_id"));
+    const email = texteOuVide(formData.get("email"));
     const role = String(formData.get("role"));
     const personneId = texteOuVide(formData.get("personne_id"));
+    const planning = formData.get("planning") === "on";
     if (userId === moi && role !== "administrateur") redirect("/utilisateurs?message=soi_meme");
 
     const supabase = await createClient();
     if (role === "aucun") {
-      // Aucun accès : on retire le profil, le compte existe toujours
+      // Aucun accès aux formations : on retire le profil, le compte existe toujours
       const { error } = await supabase.from("profils").delete().eq("user_id", userId);
       if (error) throw new Error(error.message);
     } else {
@@ -131,6 +159,8 @@ export default async function Utilisateurs({
       if (error?.code === "23505") redirect("/utilisateurs?message=personne_liee");
       if (error) throw new Error(error.message);
     }
+
+    await reglerAccesPlanning(userId, email, planning);
     redirect("/utilisateurs?message=modifie");
   }
 
@@ -179,6 +209,11 @@ export default async function Utilisateurs({
       <Link href="/" className="text-sm underline">← Accueil</Link>
       <h1 className="my-4 text-2xl font-semibold">Utilisateurs</h1>
 
+      <p className="mb-4 text-sm opacity-80">
+        Les administrateurs ont automatiquement accès au planning. Pour les autres comptes, coche
+        « Accès au planning » (espace responsables du planning DPS et géolocalisation).
+      </p>
+
       {infoMessage && (
         <p className={`mb-4 text-sm ${infoMessage.erreur ? "text-red-600" : "text-green-600"}`}>
           {infoMessage.texte}
@@ -190,6 +225,7 @@ export default async function Utilisateurs({
         {comptes.map((c) => {
           const profil: any = profils.get(c.id);
           const estMoi = c.id === user?.id;
+          const planning = accesPlanning.has(c.id);
           return (
             <section key={c.id} className="rounded-lg border p-4">
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
@@ -197,15 +233,21 @@ export default async function Utilisateurs({
                   {c.email}
                   {estMoi && <span className="ml-2 text-xs opacity-70">(toi)</span>}
                 </p>
-                <p className="text-xs opacity-70">
-                  {profil
-                    ? `${ROLES[profil.role]}${profil.personnes ? ` · ${profil.personnes.nom} ${profil.personnes.prenom}` : ""}`
-                    : "Aucun accès"}
+                <p className="flex items-center gap-2 text-xs opacity-80">
+                  <span>
+                    {profil
+                      ? `${ROLES[profil.role]}${profil.personnes ? ` · ${profil.personnes.nom} ${profil.personnes.prenom}` : ""}`
+                      : "Aucun accès aux formations"}
+                  </span>
+                  {(planning || profil?.role === "administrateur") && (
+                    <span className="rounded bg-green-100 px-2 py-0.5 font-semibold text-green-800">Planning</span>
+                  )}
                 </p>
               </div>
 
-              <form action={modifier} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+              <form action={modifier} className="grid items-center gap-2 sm:grid-cols-[1fr_1fr_auto_auto]">
                 <input type="hidden" name="user_id" value={c.id} />
+                <input type="hidden" name="email" value={c.email ?? ""} />
                 <select name="role" defaultValue={profil?.role ?? "aucun"} className={champ}>
                   {Object.entries(ROLES).map(([valeur, libelle]) => (
                     <option key={valeur} value={valeur}>{libelle}</option>
@@ -213,6 +255,10 @@ export default async function Utilisateurs({
                   <option value="aucun">Aucun accès</option>
                 </select>
                 {choixPersonne(profil?.personne_id ?? null)}
+                <label className="flex items-center gap-2 whitespace-nowrap text-sm">
+                  <input type="checkbox" name="planning" defaultChecked={planning} />
+                  Accès au planning
+                </label>
                 <button className="rounded border px-3 py-2 text-sm">Enregistrer</button>
               </form>
 
@@ -249,11 +295,12 @@ export default async function Utilisateurs({
             <input name="mot_de_passe" type="text" minLength={10} required className={champ} />
           </label>
           <label className="block">
-            <span className="text-xs">Rôle</span>
+            <span className="text-xs">Rôle formations</span>
             <select name="role" defaultValue="formateur" className={champ}>
               {Object.entries(ROLES).map(([valeur, libelle]) => (
                 <option key={valeur} value={valeur}>{libelle}</option>
               ))}
+              <option value="aucun">Aucun accès (planning seulement)</option>
             </select>
           </label>
           <label className="block">
@@ -261,6 +308,10 @@ export default async function Utilisateurs({
             {choixPersonne(null)}
           </label>
         </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="planning" />
+          Accès au planning (espace responsables du planning DPS et géolocalisation)
+        </label>
         <button className="rounded bg-blue-700 px-4 py-2 text-white">Créer le compte</button>
       </form>
     </main>
