@@ -32,50 +32,59 @@ export default async function PersonnesPage({
   if (error) return <p className="p-6 text-red-600">Erreur : {error.message}</p>;
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <Link href="/" className="text-sm underline">← Accueil</Link>
-      <div className="my-4 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Personnes</h1>
+    <main className="m-0 flex flex-col gap-5 rounded-none border-0 bg-transparent px-6 py-8 lg:px-10">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="mb-1 text-sm text-[#5b6576]">Formations</p>
+          <h1 className="font-titre text-[32px] font-bold leading-tight text-[#1a2e5c]">Personnes</h1>
+        </div>
         {gestionnaire && (
-          <Link href="/personnes/nouvelle" className="rounded bg-blue-700 px-4 py-2 text-white">
-            + Ajouter
+          <Link href="/personnes/nouvelle" className="inline-flex h-11 items-center rounded-[10px] bg-[#ffca08] px-[18px] text-[15px] font-bold text-[#1a2e5c] no-underline hover:text-[#1a2e5c]">
+            + Ajouter une personne
           </Link>
         )}
-      </div>
+      </header>
 
-      <form className="mb-4 flex gap-2">
-        <input name="q" defaultValue={recherche} placeholder="Rechercher un nom ou un prénom"
-          className="flex-1 rounded border px-3 py-2" />
-        <button className="rounded border px-4 py-2">Rechercher</button>
+      <form className="flex flex-wrap items-center gap-2.5">
+        <label className="flex h-11 min-w-0 flex-[1_1_280px] items-center gap-2 rounded-[10px] border border-[#d6dde9] bg-white px-3.5">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6576" strokeWidth="2" strokeLinecap="round">
+            <path d="M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5" />
+          </svg>
+          <input name="q" defaultValue={recherche} placeholder="Rechercher un nom ou un prénom"
+            aria-label="Rechercher une personne"
+            className="h-full flex-1 border-0 bg-transparent text-[15px] outline-none focus:outline-none" />
+        </label>
+        <button className="h-11 rounded-[10px] bg-[#243e79] px-5 text-[15px] font-semibold text-white">Rechercher</button>
       </form>
 
-      <p className="mb-2 text-sm opacity-70">{personnes.length} personne(s)</p>
-
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-[14px] border border-[#e3e8f1] bg-white">
+        <div className="px-4 py-3 text-sm text-[#5b6576]">
+          {personnes.length} personne{personnes.length > 1 ? "s" : ""}
+        </div>
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b text-left">
-              <th className="p-2">Nom</th>
-              <th className="p-2">Prénom</th>
-              <th className="p-2">Naissance</th>
-              <th className="p-2">E-mail</th>
-              <th className="p-2">Téléphone</th>
+            <tr className="text-left">
+              <th className="px-4 py-3 text-[13px] font-bold">Nom</th>
+              <th className="px-4 py-3 text-[13px] font-bold">Prénom</th>
+              <th className="px-4 py-3 text-[13px] font-bold">Naissance</th>
+              <th className="px-4 py-3 text-[13px] font-bold">E-mail</th>
+              <th className="px-4 py-3 text-[13px] font-bold">Téléphone</th>
             </tr>
           </thead>
           <tbody>
             {personnes.map((p) => (
-              <tr key={p.id} className="border-b">
-                <td className="p-2 font-medium">
+              <tr key={p.id} className="border-t border-[#eef1f6]">
+                <td className="px-4 py-3 font-semibold">
                   {gestionnaire ? (
-                    <Link href={`/personnes/${p.id}`} className="underline">{p.nom}</Link>
+                    <Link href={`/personnes/${p.id}`} className="no-underline hover:underline">{p.nom}</Link>
                   ) : (
                     p.nom
                   )}
                 </td>
-                <td className="p-2">{p.prenom}</td>
-                <td className="p-2">{dateFr(p.date_naissance)}</td>
-                <td className="p-2">{p.email ?? "—"}</td>
-                <td className="p-2">{p.telephone ?? "—"}</td>
+                <td className="px-4 py-3">{p.prenom}</td>
+                <td className="px-4 py-3 text-[#374151]">{dateFr(p.date_naissance)}</td>
+                <td className="px-4 py-3 text-[#374151]">{p.email ?? "—"}</td>
+                <td className="px-4 py-3 text-[#374151]">{p.telephone ?? "—"}</td>
               </tr>
             ))}
           </tbody>
