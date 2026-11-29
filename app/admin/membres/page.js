@@ -155,7 +155,7 @@ export default function Membres() {
             value={recherche}
             onChange={(e) => setRecherche(e.target.value)}
           />
-          <button className="btn" onClick={ouvrirAjout}>
+          <button className="btn jaune" onClick={ouvrirAjout}>
             + Ajouter un membre
           </button>
         </div>

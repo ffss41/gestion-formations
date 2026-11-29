@@ -344,7 +344,7 @@ export default function Planning() {
       <div className="barre-outils">
         <h1>Planning {MOIS[mois]} {annee}</h1>
         <div className="barre-droite">
-          <button className="btn" onClick={ouvrirAjout}>
+          <button className="btn jaune" onClick={ouvrirAjout}>
             + Nouvel événement
           </button>
         </div>

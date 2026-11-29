@@ -12,7 +12,7 @@
     min-height: 100vh;
     background: var(--color-fond);
     color: var(--color-encre);
-    font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    font-family: var(--font-public-sans), 'Segoe UI', system-ui, sans-serif;
   }
 
   .simulateur-zone *,
