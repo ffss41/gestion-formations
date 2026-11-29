@@ -5,19 +5,22 @@
    ========================================================= */
 
 :root {
-  --bleu: #0b3d91;
+  /* Couleurs du logo FFSS (même palette que tout le logiciel) */
+  --bleu: #243e79;
+  --bleu-fonce: #1a2e5c;
+  --jaune: #ffca08;
   --rouge: #d62828;
   --vert: #2e9e44;
   --orange: #f4a100;
-  --gris: #f2f4f8;
-  --texte: #1c1c1c;
+  --gris: #f4f6fa;
+  --texte: #1e293b;
 }
 
 .planning-zone {
   min-height: 100vh;
   background: var(--gris);
   color: var(--texte);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-family: var(--font-public-sans), system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
 /* Remet les réglages "normaux" du navigateur que Tailwind efface
@@ -28,8 +31,9 @@
 }
 
 :where(.planning-zone) :where(h1, h2, h3) {
-  font-family: inherit;
+  font-family: var(--font-barlow), sans-serif;
   font-weight: 700;
+  color: var(--bleu-fonce);
 }
 
 :where(.planning-zone) h1 {
