@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { accesPlanning, estAdmin } from '../../lib/comptes';
+import '../planning.css';
 import './admin.css';
 
 const MENU = [
@@ -77,16 +78,16 @@ export default function AdminLayout({ children }) {
 
   // ----- Écrans -----
 
-  if (etat === 'chargement') {
-    return <div className="admin-centre">Chargement…</div>;
-  }
+  let contenu;
 
-  if (etat === 'deconnecte') {
-    return (
+  if (etat === 'chargement') {
+    contenu = <div className="admin-centre">Chargement…</div>;
+  } else if (etat === 'deconnecte') {
+    contenu = (
       <div className="admin-centre">
         <form className="carte-connexion" onSubmit={connexion}>
           <h1>Espace responsables</h1>
-          <p>Planning FFSS 41</p>
+          <p>Planning FFSS 41 — même compte que les formations</p>
 
           <label htmlFor="email">Email</label>
           <input
@@ -115,15 +116,13 @@ export default function AdminLayout({ children }) {
           {erreur && <div className="erreur">{erreur}</div>}
 
           <p style={{ marginTop: 16 }}>
-            <a href="/">← Retour au portail FFSS 41</a>
+            <a href="/portail">← Retour au portail FFSS 41</a>
           </p>
         </form>
       </div>
     );
-  }
-
-  if (etat === 'refuse') {
-    return (
+  } else if (etat === 'refuse') {
+    contenu = (
       <div className="admin-centre">
         <div className="carte-connexion">
           <h1>Accès refusé</h1>
@@ -132,37 +131,38 @@ export default function AdminLayout({ children }) {
             Se déconnecter
           </button>
           <p style={{ marginTop: 16 }}>
-            <a href="/">← Retour au portail FFSS 41</a>
+            <a href="/portail">← Retour au portail FFSS 41</a>
           </p>
         </div>
       </div>
     );
+  } else {
+    const menu = admin ? [...MENU, ...MENU_ADMIN] : MENU;
+    contenu = (
+      <div>
+        <header className="admin-entete">
+          <a href="/portail" style={{ color: 'inherit', textDecoration: 'none', opacity: 0.8 }} title="Portail FFSS 41">
+            ← Portail
+          </a>
+          <strong>Planning FFSS 41</strong>
+
+          <nav className="admin-menu">
+            {menu.map((m) => (
+              <a key={m.lien} href={m.lien} className={chemin === m.lien ? 'actif' : ''}>
+                {m.titre}
+              </a>
+            ))}
+          </nav>
+
+          <button className="bouton-deconnexion" onClick={deconnexion}>
+            Déconnexion
+          </button>
+        </header>
+
+        <main className="admin-contenu">{children}</main>
+      </div>
+    );
   }
 
-  const menu = admin ? [...MENU, ...MENU_ADMIN] : MENU;
-
-  return (
-    <div>
-      <header className="admin-entete">
-        <a href="/" style={{ color: 'inherit', textDecoration: 'none', opacity: 0.8 }} title="Portail FFSS 41">
-          ← Portail
-        </a>
-        <strong>Planning FFSS 41</strong>
-
-        <nav className="admin-menu">
-          {menu.map((m) => (
-            <a key={m.lien} href={m.lien} className={chemin === m.lien ? 'actif' : ''}>
-              {m.titre}
-            </a>
-          ))}
-        </nav>
-
-        <button className="bouton-deconnexion" onClick={deconnexion}>
-          Déconnexion
-        </button>
-      </header>
-
-      <main className="admin-contenu">{children}</main>
-    </div>
-  );
+  return <div className="planning-zone">{contenu}</div>;
 }
