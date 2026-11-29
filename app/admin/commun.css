@@ -10,7 +10,10 @@
 
 .barre-outils h1 {
   margin: 0;
-  color: var(--bleu);
+  font-family: var(--font-barlow), sans-serif;
+  font-size: 32px;
+  line-height: 1.15;
+  color: var(--bleu-fonce);
 }
 
 .barre-droite {
@@ -20,23 +23,33 @@
 }
 
 .champ-recherche {
-  padding: 10px 14px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d6dde9;
+  border-radius: 10px;
   font-size: 1rem;
   min-width: 240px;
 }
 
 /* ===== Boutons ===== */
 .btn {
-  padding: 9px 16px;
-  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
   border: none;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 15px;
+  font-family: inherit;
   cursor: pointer;
   background: var(--bleu);
   color: white;
+}
+
+/* Bouton d'action principale (ajouter, créer) : jaune FFSS */
+.btn.jaune {
+  background: var(--jaune);
+  color: var(--bleu-fonce);
+  font-weight: 700;
 }
 
 .btn:disabled {
@@ -45,13 +58,16 @@
 }
 
 .btn.petit {
-  padding: 5px 10px;
+  min-height: 0;
+  padding: 6px 12px;
+  border-radius: 8px;
   font-size: 0.85rem;
 }
 
 .btn.gris {
-  background: #e4e7ec;
-  color: var(--texte);
+  background: #ffffff;
+  border: 1px solid #d6dde9;
+  color: var(--bleu);
 }
 
 .btn.rouge {
@@ -70,8 +86,8 @@
 /* ===== Tableau ===== */
 .tableau-conteneur {
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
+  border: 1px solid #e3e8f1;
   overflow-x: auto;
 }
 
@@ -81,17 +97,18 @@
 }
 
 .tableau th {
-  background: #e9eef7;
+  background: #f1f4fa;
   color: var(--bleu);
   text-align: left;
-  padding: 12px;
-  font-size: 0.9rem;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .tableau td {
-  padding: 10px 12px;
-  border-top: 1px solid #eee;
+  padding: 12px 16px;
+  border-top: 1px solid #eef1f6;
   vertical-align: middle;
 }
 
@@ -143,7 +160,7 @@
 
 .fenetre {
   background: white;
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 26px;
   width: 100%;
   max-width: 560px;
@@ -177,9 +194,9 @@
 .champ select,
 .champ textarea {
   width: 100%;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  padding: 10px 12px;
+  border: 1px solid #d6dde9;
+  border-radius: 10px;
   font-size: 1rem;
   font-family: inherit;
 }

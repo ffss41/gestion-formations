@@ -101,7 +101,7 @@ export default function Vehicules() {
       <div className="barre-outils">
         <h1>Véhicules ({vehicules.filter((v) => v.actif).length} actifs)</h1>
         <div className="barre-droite">
-          <button className="btn" onClick={ouvrirAjout}>
+          <button className="btn jaune" onClick={ouvrirAjout}>
             + Ajouter un véhicule
           </button>
         </div>
