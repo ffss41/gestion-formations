@@ -52,12 +52,12 @@ export default async function ModifierSession({
     redirect(`/sessions/${id}`);
   }
 
-  const champ = "w-full rounded border px-3 py-2";
+  const champ = "w-full rounded-[10px] border px-3 py-2 border-[#d6dde9]";
 
   return (
-    <main className="mx-auto max-w-lg p-6">
-      <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
-      <h1 className="my-4 text-2xl font-semibold">Modifier la session</h1>
+    <main className="max-w-lg p-6 lg:p-8">
+      <Link href={`/sessions/${id}`} className="text-sm font-semibold no-underline hover:underline">← Session</Link>
+      <h1 className="my-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Modifier la session</h1>
 
       {erreur === "dates" && (
         <p className="mb-4 text-sm text-red-600">
@@ -66,7 +66,7 @@ export default async function ModifierSession({
       )}
 
       {(nbFormateurs ?? 0) > 0 && (
-        <p className="mb-4 rounded border border-amber-500 p-3 text-sm text-amber-700">
+        <p className="mb-4 rounded-[10px] border border-amber-500 p-3 text-sm text-amber-700">
           Si tu changes les dates, vérifie que les formateurs affectés sont toujours disponibles et
           habilités sur la nouvelle période : ce n'est pas revérifié automatiquement.
         </p>
@@ -75,7 +75,7 @@ export default async function ModifierSession({
       <form action={enregistrer} className="space-y-4">
         <div>
           <span className="text-sm">Formation</span>
-          <p className="rounded border px-3 py-2 opacity-70">
+          <p className="rounded-[10px] border px-3 py-2 opacity-70 border-[#d6dde9]">
             {tf?.code} — {tf?.libelle}
           </p>
           <p className="mt-1 text-xs opacity-70">
@@ -108,7 +108,7 @@ export default async function ModifierSession({
           <span className="text-sm">Notes (reprises dans les convocations)</span>
           <textarea name="notes" rows={4} defaultValue={s.notes ?? ""} className={champ} />
         </label>
-        <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
+        <button type="submit" className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
           Enregistrer
         </button>
       </form>

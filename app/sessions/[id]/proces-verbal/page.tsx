@@ -109,7 +109,7 @@ export default async function ProcesVerbal({
   return (
     <main className="min-h-screen bg-white p-6 text-black">
       <div className="mb-6 flex items-center gap-4">
-        <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
+        <Link href={`/sessions/${id}`} className="text-sm font-semibold no-underline hover:underline">← Session</Link>
         <PdfProcesVerbal
           code={tf?.code ?? ""}
           libelle={tf?.libelle ?? ""}
@@ -126,7 +126,7 @@ export default async function ProcesVerbal({
       </div>
 
       {nbSansDecision > 0 && (
-        <p className="mb-6 rounded border border-amber-500 p-3 text-sm text-amber-700">
+        <p className="mb-6 rounded-[10px] border border-amber-500 p-3 text-sm text-amber-700">
           ⚠ {nbSansDecision} stagiaire(s) sans décision validée. Le procès-verbal est incomplet.
         </p>
       )}
@@ -164,8 +164,8 @@ export default async function ProcesVerbal({
       <table className="mb-8 w-full border-collapse text-xs">
         <thead>
           <tr>
-            <th className={`${cellule} text-left`}>Nom</th>
-            <th className={`${cellule} text-left`}>Prénom</th>
+            <th className={` ${cellule} text-left`}>Nom</th>
+            <th className={` ${cellule} text-left`}>Prénom</th>
             <th className={cellule}>Né(e) le</th>
             <th className={cellule}>Absences (demi-j.)</th>
             <th className={cellule}>Chapitres acquis</th>
@@ -178,11 +178,11 @@ export default async function ProcesVerbal({
             <tr key={index}>
               <td className={cellule}>{l.nom}</td>
               <td className={cellule}>{l.prenom}</td>
-              <td className={`${cellule} text-center`}>{l.naissance}</td>
-              <td className={`${cellule} text-center`}>{l.absences}</td>
-              <td className={`${cellule} text-center`}>{l.chapitres}</td>
-              <td className={`${cellule} text-center`}>{l.cas}</td>
-              <td className={`${cellule} text-center font-semibold`}>
+              <td className={` ${cellule} text-center`}>{l.naissance}</td>
+              <td className={` ${cellule} text-center`}>{l.absences}</td>
+              <td className={` ${cellule} text-center`}>{l.chapitres}</td>
+              <td className={` ${cellule} text-center`}>{l.cas}</td>
+              <td className={` ${cellule} text-center font-semibold`}>
                 {!l.decision
                   ? "—"
                   : `${l.decision === "apte" ? "Apte" : "Non apte"}${l.validee ? "" : " (non validée)"}`}

@@ -67,7 +67,7 @@ export default async function Convocations({
       {/* ----- Commandes ----- */}
       <div className="mb-8 space-y-4">
         <div className="flex items-center gap-4">
-          <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
+          <Link href={`/sessions/${id}`} className="text-sm font-semibold no-underline hover:underline">← Session</Link>
           <PdfConvocations
             code={tf?.code ?? ""}
             libelle={tf?.libelle ?? ""}
@@ -134,7 +134,7 @@ export default async function Convocations({
             <strong>{tf?.libelle} ({tf?.code})</strong>, organisée par {ASSOCIATION.nom}.
           </p>
 
-          <div className="mb-4 rounded border border-black p-4">
+          <div className="mb-4 rounded-[10px] border border-black p-4">
             <p>
               <strong>Date{surUnJour ? "" : "s"} :</strong>{" "}
               {surUnJour

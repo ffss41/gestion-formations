@@ -68,8 +68,8 @@ export default async function Referentiel({
 
   if (!versionAffichee) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
-        <Link href={`/catalogue/${id}`} className="text-sm underline">← {f.code}</Link>
+      <main className="max-w-4xl p-6 lg:p-8">
+        <Link href={`/catalogue/${id}`} className="text-sm font-semibold no-underline hover:underline">← {f.code}</Link>
         <p className="mt-4 text-sm">Aucune version de référentiel pour cette formation.</p>
       </main>
     );
@@ -267,20 +267,20 @@ export default async function Referentiel({
           <input type="hidden" name="niveau" value={niveau} />
           <input type="hidden" name="parent_id" value={parentId} />
           <textarea name="libelles" rows={4} placeholder={exemple}
-            className="w-full rounded border px-3 py-2 text-sm" />
-          <button className="rounded bg-blue-700 px-3 py-1 text-sm text-white">Ajouter</button>
+            className="w-full rounded-[10px] border px-3 py-2 text-sm border-[#d6dde9]" />
+          <button className="rounded-lg bg-blue-700 px-3 py-1 text-sm text-white font-semibold">Ajouter</button>
         </form>
       </details>
     );
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <Link href={`/catalogue/${id}`} className="text-sm underline">← {f.code}</Link>
-      <h1 className="mt-4 text-2xl font-semibold">Référentiel — {f.code}</h1>
+    <main className="max-w-4xl p-6 lg:p-8">
+      <Link href={`/catalogue/${id}`} className="text-sm font-semibold no-underline hover:underline">← {f.code}</Link>
+      <h1 className="mt-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Référentiel — {f.code}</h1>
       <p className="mb-4 text-sm opacity-70">{f.libelle}</p>
 
       {erreur && MESSAGES[erreur] && (
-        <p className="mb-4 rounded border border-red-600 p-3 text-sm text-red-600">{MESSAGES[erreur]}</p>
+        <p className="mb-4 rounded-[10px] border border-red-600 p-3 text-sm text-red-600">{MESSAGES[erreur]}</p>
       )}
 
       {/* ----- Versions ----- */}
@@ -289,7 +289,7 @@ export default async function Referentiel({
           <Link
             key={v.id}
             href={`${base}?version=${v.id}`}
-            className={`rounded px-3 py-1 text-sm ${v.id === versionId ? "bg-blue-700 text-white" : "border"}`}
+            className={`rounded-full px-3 py-1 text-sm font-semibold ${v.id === versionId ? "bg-blue-700 text-white" : "border border-[#d6dde9] bg-white text-[#243e79]"}`}
           >
             {v.libelle}
             {v.actif && " · active"}
@@ -297,7 +297,7 @@ export default async function Referentiel({
         ))}
       </nav>
 
-      <section className="mb-6 rounded-lg border p-4 text-sm">
+      <section className="mb-6 rounded-[14px] border p-4 text-sm border-[#e3e8f1] bg-white">
         <p>
           <strong>Version « {versionAffichee.libelle} »</strong>
           {versionActive ? " — active : utilisée par les nouvelles sessions" : " — non active"}
@@ -309,20 +309,20 @@ export default async function Referentiel({
           <form action={nouvelleVersion} className="flex items-end gap-2">
             <label className="block">
               <span className="text-xs">Nouvelle version à partir de celle-ci</span>
-              <input name="libelle" required placeholder="ex. 2027" className="block rounded border px-2 py-1" />
+              <input name="libelle" required placeholder="ex. 2027" className="block rounded-lg border px-2 py-1 border-[#d6dde9]" />
             </label>
-            <button className="rounded border px-3 py-1">Créer la copie</button>
+            <button className="rounded-lg border px-3 py-1 border-[#d6dde9]">Créer la copie</button>
           </form>
 
           {!versionActive && (
             <form action={activer}>
-              <button className="rounded bg-blue-700 px-3 py-1 text-white">Activer cette version</button>
+              <button className="rounded-lg bg-blue-700 px-3 py-1 text-white font-semibold">Activer cette version</button>
             </form>
           )}
 
           {!versionActive && nbSessions === 0 && (
             <form action={supprimerVersion}>
-              <button className="rounded border border-red-600 px-3 py-1 text-red-600">Supprimer cette version</button>
+              <button className="rounded-lg border border-red-600 px-3 py-1 text-red-600">Supprimer cette version</button>
             </form>
           )}
         </div>
@@ -337,7 +337,7 @@ export default async function Referentiel({
       {/* ----- Contenu de la version ----- */}
       <div className="space-y-4">
         {chapitres.map((ch: any, iCh: number) => (
-          <section key={ch.id} className="rounded-lg border p-4">
+          <section key={ch.id} className="rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
             <div className="flex items-center gap-2">
               <h2 className="flex-1 text-lg font-semibold uppercase">{ch.libelle}</h2>
               {boutons("chapitres", ch.id, versionId, iCh, chapitres.length)}
@@ -374,7 +374,7 @@ export default async function Referentiel({
       </div>
 
       {!verrouillee && (
-        <div className="mt-6 rounded-lg border p-4">
+        <div className="mt-6 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
           {zoneAjout("chapitres", versionId, "Chapitres", "Informations générales\nChapitre suivant\n…")}
         </div>
       )}

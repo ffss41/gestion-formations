@@ -67,8 +67,7 @@ export default async function Utilisateurs({
 
   if (estAdmin !== true) {
     return (
-      <main className="mx-auto max-w-3xl p-6">
-        <Link href="/" className="text-sm underline">← Accueil</Link>
+      <main className="max-w-3xl p-6 lg:p-8">
         <p className="mt-4 text-sm">Cet écran est réservé aux administrateurs.</p>
       </main>
     );
@@ -189,7 +188,7 @@ export default async function Utilisateurs({
 
   // --- Interface ---
 
-  const champ = "w-full rounded border px-3 py-2 text-sm";
+  const champ = "w-full rounded-[10px] border px-3 py-2 text-sm border-[#d6dde9]";
 
   const choixPersonne = (valeur: string | null) => (
     <select name="personne_id" defaultValue={valeur ?? ""} className={champ}>
@@ -205,9 +204,8 @@ export default async function Utilisateurs({
   const infoMessage = message ? MESSAGES[message] : undefined;
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <Link href="/" className="text-sm underline">← Accueil</Link>
-      <h1 className="my-4 text-2xl font-semibold">Utilisateurs</h1>
+    <main className="max-w-5xl p-6 lg:p-8">
+      <h1 className="my-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Utilisateurs</h1>
 
       <p className="mb-4 text-sm opacity-80">
         Les administrateurs ont automatiquement accès au planning. Pour les autres comptes, coche
@@ -227,7 +225,7 @@ export default async function Utilisateurs({
           const estMoi = c.id === user?.id;
           const planning = accesPlanning.has(c.id);
           return (
-            <section key={c.id} className="rounded-lg border p-4">
+            <section key={c.id} className="rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-medium">
                   {c.email}
@@ -259,7 +257,7 @@ export default async function Utilisateurs({
                   <input type="checkbox" name="planning" defaultChecked={planning} />
                   Accès au planning
                 </label>
-                <button className="rounded border px-3 py-2 text-sm">Enregistrer</button>
+                <button className="rounded-[10px] border px-3 py-2 text-sm border-[#d6dde9]">Enregistrer</button>
               </form>
 
               {!estMoi && (
@@ -268,8 +266,8 @@ export default async function Utilisateurs({
                   <form action={reinitialiser} className="mt-2 flex flex-wrap gap-2">
                     <input type="hidden" name="user_id" value={c.id} />
                     <input name="mot_de_passe" type="text" minLength={10} required
-                      placeholder="Nouveau mot de passe provisoire" className="flex-1 rounded border px-3 py-2 text-sm" />
-                    <button className="rounded border px-3 py-2">Définir</button>
+                      placeholder="Nouveau mot de passe provisoire" className="flex-1 rounded-[10px] border px-3 py-2 text-sm border-[#d6dde9]" />
+                    <button className="rounded-[10px] border px-3 py-2 border-[#d6dde9]">Définir</button>
                   </form>
                   <form action={supprimer} className="mt-2">
                     <input type="hidden" name="user_id" value={c.id} />
@@ -283,7 +281,7 @@ export default async function Utilisateurs({
       </div>
 
       {/* ----- Nouveau compte ----- */}
-      <form action={creer} className="mt-8 space-y-3 rounded-lg border p-4">
+      <form action={creer} className="mt-8 space-y-3 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
         <p className="font-medium">Nouveau compte</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
@@ -312,7 +310,7 @@ export default async function Utilisateurs({
           <input type="checkbox" name="planning" />
           Accès au planning (espace responsables du planning DPS et géolocalisation)
         </label>
-        <button className="rounded bg-blue-700 px-4 py-2 text-white">Créer le compte</button>
+        <button className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">Créer le compte</button>
       </form>
     </main>
   );

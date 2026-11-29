@@ -105,12 +105,12 @@ export default async function Appel({
   }
 
   const onglet = (actif: boolean) =>
-    `rounded px-3 py-2 text-sm ${actif ? "bg-blue-700 text-white" : "border"}`;
+    `rounded-full px-3 py-2 text-sm font-semibold ${actif ? "bg-blue-700 text-white" : "border border-[#d6dde9] bg-white text-[#243e79]"}`;
 
   return (
     <main className="mx-auto max-w-xl p-4">
-      <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
-      <h1 className="mt-3 text-xl font-semibold">Appel — {(s as any).types_formation?.code}</h1>
+      <Link href={`/sessions/${id}`} className="text-sm font-semibold no-underline hover:underline">← Session</Link>
+      <h1 className="mt-3 font-titre text-[21px] font-bold text-[#1a2e5c]">Appel — {(s as any).types_formation?.code}</h1>
 
       {/* Choix du jour */}
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -139,7 +139,7 @@ export default async function Appel({
       </p>
 
       {/* Liste des stagiaires */}
-      <ul className="mt-3 divide-y rounded border">
+      <ul className="mt-3 divide-y rounded-[14px] border border-[#e3e8f1] bg-white">
         {stagiaires.map((i: any) => {
           const present = etat.get(i.id);
           return (
@@ -148,14 +148,14 @@ export default async function Appel({
               <form action={marquer}>
                 <input type="hidden" name="inscription_id" value={i.id} />
                 <input type="hidden" name="present" value="1" />
-                <button className={`rounded px-3 py-3 text-sm ${present === true ? "bg-green-600 text-white" : "border"}`}>
+                <button className={`rounded-lg px-3 py-3 text-sm font-semibold ${present === true ? "bg-green-600 text-white" : "border border-[#d6dde9] bg-white text-[#243e79]"}`}>
                   Présent
                 </button>
               </form>
               <form action={marquer}>
                 <input type="hidden" name="inscription_id" value={i.id} />
                 <input type="hidden" name="present" value="0" />
-                <button className={`rounded px-3 py-3 text-sm ${present === false ? "bg-red-600 text-white" : "border"}`}>
+                <button className={`rounded-lg px-3 py-3 text-sm font-semibold ${present === false ? "bg-red-600 text-white" : "border border-[#d6dde9] bg-white text-[#243e79]"}`}>
                   Absent
                 </button>
               </form>

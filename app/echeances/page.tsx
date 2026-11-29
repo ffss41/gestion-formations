@@ -151,12 +151,11 @@ export default async function Echeances({
   }
 
   const styleFiltre = (actif: boolean) =>
-    `rounded px-3 py-1 text-sm ${actif ? "bg-blue-700 text-white" : "border"}`;
+    `rounded-full px-3 py-1 text-sm font-semibold ${actif ? "bg-blue-700 text-white" : "border border-[#d6dde9] bg-white text-[#243e79]"}`;
 
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <Link href="/" className="text-sm underline">← Accueil</Link>
-      <h1 className="my-4 text-2xl font-semibold">Formations continues</h1>
+    <main className="max-w-6xl p-6 lg:p-8">
+      <h1 className="my-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Formations continues</h1>
 
       {/* Compteurs */}
       <div className="mb-4 flex flex-wrap gap-3 text-sm">
@@ -242,7 +241,7 @@ export default async function Echeances({
                       <form action={inscrire} className="flex gap-2">
                         <input type="hidden" name="personne_id" value={l.personneId} />
                         <input type="hidden" name="retour" value={retour} />
-                        <select name="session_id" className="rounded border px-2 py-1 text-xs">
+                        <select name="session_id" className="rounded-lg border px-2 py-1 text-xs border-[#d6dde9]">
                           {disponibles.map((s) => (
                             <option key={s.id} value={s.id}>
                               {s.types_formation.code} du {dateFr(s.date_debut)}
@@ -250,7 +249,7 @@ export default async function Echeances({
                             </option>
                           ))}
                         </select>
-                        <button className="rounded bg-blue-700 px-3 py-1 text-xs text-white">Inscrire</button>
+                        <button className="rounded-lg bg-blue-700 px-3 py-1 text-xs text-white font-semibold">Inscrire</button>
                       </form>
                     )}
                   </td>

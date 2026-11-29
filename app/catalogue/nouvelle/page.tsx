@@ -34,12 +34,12 @@ export default async function NouvelleFormation({
     redirect(`/catalogue/${creee!.id}`);
   }
 
-  const champ = "w-full rounded border px-3 py-2";
+  const champ = "w-full rounded-[10px] border px-3 py-2 border-[#d6dde9]";
 
   return (
-    <main className="mx-auto max-w-lg p-6">
-      <Link href="/catalogue" className="text-sm underline">← Catalogue</Link>
-      <h1 className="my-4 text-2xl font-semibold">Nouvelle formation</h1>
+    <main className="max-w-lg p-6 lg:p-8">
+      <Link href="/catalogue" className="text-sm font-semibold no-underline hover:underline">← Catalogue</Link>
+      <h1 className="my-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Nouvelle formation</h1>
 
       {erreur === "code" && (
         <p className="mb-4 text-sm text-red-600">Une formation avec ce code existe déjà.</p>
@@ -63,7 +63,7 @@ export default async function NouvelleFormation({
             ))}
           </select>
         </label>
-        <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
+        <button type="submit" className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
           Créer puis compléter
         </button>
       </form>

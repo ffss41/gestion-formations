@@ -207,7 +207,7 @@ export default async function FeuillePassage({
   // --- Interface ---
 
   const choixFormateur = (nom: string, valeur: string | null) => (
-    <select name={nom} defaultValue={valeur ?? ""} className="rounded border px-2 py-1 text-sm">
+    <select name={nom} defaultValue={valeur ?? ""} className="rounded-lg border px-2 py-1 text-sm border-[#d6dde9]">
       <option value="">—</option>
       {(affectations ?? []).map((a: any) => (
         <option key={a.personne_id} value={a.personne_id}>{nomComplet(a.personnes)}</option>
@@ -215,15 +215,15 @@ export default async function FeuillePassage({
     </select>
   );
 
-  const zone = "w-full rounded border px-2 py-1 text-xs";
+  const zone = "w-full rounded-lg border px-2 py-1 text-xs border-[#d6dde9]";
 
   return (
     <main className="p-6">
-      <Link href={`/sessions/${id}/cas-concrets`} className="text-sm underline">← Cas concrets</Link>
+      <Link href={`/sessions/${id}/cas-concrets`} className="text-sm font-semibold no-underline hover:underline">← Cas concrets</Link>
 
       {/* ----- En-tête de la feuille ----- */}
-      <header className="my-4 rounded-lg border p-4">
-        <h1 className="text-2xl font-semibold">Cas concret n°{c?.numero} : {c?.titre}</h1>
+      <header className="my-4 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
+        <h1 className="font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Cas concret n°{c?.numero} : {c?.titre}</h1>
         {c?.description && <p className="mt-2 whitespace-pre-line text-sm">{c.description}</p>}
         <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <p>
@@ -247,10 +247,10 @@ export default async function FeuillePassage({
           <summary className="cursor-pointer underline">Modifier la date ou les évaluateurs</summary>
           <form action={modifierEntete} className="mt-2 flex flex-wrap items-center gap-2">
             <input name="jour" type="date" required defaultValue={p.jour}
-              min={s?.date_debut} max={s?.date_fin} className="rounded border px-2 py-1 text-sm" />
+              min={s?.date_debut} max={s?.date_fin} className="rounded-lg border px-2 py-1 text-sm border-[#d6dde9]" />
             {choixFormateur("evaluateur_1", p.evaluateur_1_id)}
             {choixFormateur("evaluateur_2", p.evaluateur_2_id)}
-            <button className="rounded border px-3 py-1">Enregistrer</button>
+            <button className="rounded-lg border px-3 py-1 border-[#d6dde9]">Enregistrer</button>
           </form>
           <form action={supprimerPassage} className="mt-2">
             <button className="text-red-600 underline">Supprimer ce passage (et toutes ses notes)</button>
@@ -264,7 +264,7 @@ export default async function FeuillePassage({
 
       {/* ----- Grille d'évaluation ----- */}
       <form action={enregistrer} className="space-y-6">
-        <div className="overflow-x-auto rounded border">
+        <div className="overflow-x-auto rounded-[14px] border border-[#e3e8f1] bg-white">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b">
@@ -304,7 +304,7 @@ export default async function FeuillePassage({
                             <select
                               name={`res__${ps.id}__${so.id}`}
                               defaultValue={valeur}
-                              className={`w-full rounded border px-1 py-1 text-xs ${COULEURS[valeur]}`}
+                              className={`w-full rounded-lg border px-1 py-1 text-xs border-[#d6dde9] ${COULEURS[valeur]}`}
                             >
                               <option value="">—</option>
                               <option value="acquis">Acquis</option>
@@ -324,7 +324,7 @@ export default async function FeuillePassage({
         {/* ----- Bilan par secouriste ----- */}
         <div className="grid gap-4 md:grid-cols-2">
           {secouristes.map((ps) => (
-            <section key={ps.id} className="space-y-2 rounded-lg border p-4">
+            <section key={ps.id} className="space-y-2 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
               <p className="font-semibold">
                 Secouriste {ps.rang} : {nomComplet(ps.inscriptions?.personnes)}
               </p>
@@ -341,7 +341,7 @@ export default async function FeuillePassage({
                 <select
                   name={`atteint__${ps.id}`}
                   defaultValue={ps.objectif_atteint === true ? "oui" : ps.objectif_atteint === false ? "non" : ""}
-                  className="rounded border px-2 py-1 text-sm"
+                  className="rounded-lg border px-2 py-1 text-sm border-[#d6dde9]"
                 >
                   <option value="">—</option>
                   <option value="oui">Oui</option>
@@ -352,7 +352,7 @@ export default async function FeuillePassage({
           ))}
         </div>
 
-        <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
+        <button type="submit" className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
           Enregistrer la feuille
         </button>
       </form>

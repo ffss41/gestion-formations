@@ -100,7 +100,7 @@ export default async function Emargement({
   return (
     <main className="min-h-screen bg-white p-6 text-black">
       <div className="mb-6 flex items-center gap-4">
-        <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
+        <Link href={`/sessions/${id}`} className="text-sm font-semibold no-underline hover:underline">← Session</Link>
         <PdfEmargement
           code={tf?.code ?? ""}
           libelle={tf?.libelle ?? ""}

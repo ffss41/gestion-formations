@@ -90,7 +90,7 @@ export default async function Salles({
     redirect("/salles?message=supprimee");
   }
 
-  const champ = "w-full rounded-lg border px-3 py-2 text-sm";
+  const champ = "w-full rounded-[10px] border px-3 py-2 text-sm border-[#d6dde9]";
   const infoMessage = message ? MESSAGES[message] : undefined;
 
   return (
@@ -112,7 +112,7 @@ export default async function Salles({
           <section key={s.id} className={`rounded-xl border p-5 ${s.actif ? "" : "opacity-60"}`}>
             <div className="grid gap-5 md:grid-cols-[1fr_280px]">
               <div className="space-y-1">
-                <h2 className="text-xl font-semibold">
+                <h2 className="font-titre text-[21px] font-bold text-[#1a2e5c]">
                   {s.nom}
                   {!s.actif && <span className="ml-2 text-sm font-normal text-slate-500">(inactive)</span>}
                 </h2>
@@ -127,10 +127,10 @@ export default async function Salles({
                   <img
                     src={s.planUrl}
                     alt={`Plan d'accès — ${s.nom}`}
-                    className="w-full rounded-lg border object-contain"
+                    className="w-full rounded-[10px] border object-contain border-[#d6dde9]"
                   />
                 ) : (
-                  <p className="rounded-lg border border-dashed p-6 text-center text-sm text-slate-500">
+                  <p className="rounded-[10px] border border-dashed p-6 text-center text-sm text-slate-500">
                     Aucun plan d'accès
                   </p>
                 )}
@@ -167,7 +167,7 @@ export default async function Salles({
                   <input name="actif" type="checkbox" defaultChecked={s.actif} />
                   <span>Salle active (proposée pour les convocations)</span>
                 </label>
-                <button className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white">Enregistrer</button>
+                <button className="rounded-[10px] bg-blue-700 px-4 py-2 font-semibold text-white">Enregistrer</button>
               </form>
               <form action={supprimer} className="mt-3">
                 <input type="hidden" name="salle_id" value={s.id} />
@@ -182,7 +182,7 @@ export default async function Salles({
 
       {/* ----- Nouvelle salle ----- */}
       <form action={creer} className="mt-8 space-y-3 rounded-xl border p-5">
-        <h2 className="text-xl font-semibold">Nouvelle salle</h2>
+        <h2 className="font-titre text-[21px] font-bold text-[#1a2e5c]">Nouvelle salle</h2>
         <label className="block">
           <span className="text-xs font-medium">Nom</span>
           <input name="nom" required placeholder="ex. Local FFSS Blois" className={champ} />
@@ -195,7 +195,7 @@ export default async function Salles({
           <span className="text-xs font-medium">Indications d'accès (facultatif)</span>
           <textarea name="indications" rows={2} placeholder="ex. Parking derrière le bâtiment, entrée par la porte B, 1er étage." className={champ} />
         </label>
-        <button className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Ajouter la salle</button>
+        <button className="rounded-[10px] bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Ajouter la salle</button>
       </form>
     </main>
   );

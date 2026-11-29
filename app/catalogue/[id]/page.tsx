@@ -52,18 +52,18 @@ export default async function ModifierFormation({
     redirect("/catalogue");
   }
 
-  const champ = "w-full rounded border px-3 py-2";
+  const champ = "w-full rounded-[10px] border px-3 py-2 border-[#d6dde9]";
 
   return (
-    <main className="mx-auto max-w-lg p-6">
-      <Link href="/catalogue" className="text-sm underline">← Catalogue</Link>
-      <h1 className="my-4 text-2xl font-semibold">{f.code}</h1>
+    <main className="max-w-lg p-6 lg:p-8">
+      <Link href="/catalogue" className="text-sm font-semibold no-underline hover:underline">← Catalogue</Link>
+      <h1 className="my-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">{f.code}</h1>
 
       <div className="mb-6 flex flex-wrap gap-2">
-        <Link href={`/catalogue/${id}/referentiel`} className="rounded border px-3 py-2 text-sm">
+        <Link href={`/catalogue/${id}/referentiel`} className="rounded-[10px] border px-3 py-2 text-sm border-[#d6dde9]">
           Référentiel (chapitres, compétences, objectifs) →
         </Link>
-        <Link href={`/catalogue/${id}/cas-concrets`} className="rounded border px-3 py-2 text-sm">
+        <Link href={`/catalogue/${id}/cas-concrets`} className="rounded-[10px] border px-3 py-2 text-sm border-[#d6dde9]">
           Cas concrets →
         </Link>
       </div>
@@ -96,7 +96,7 @@ export default async function ModifierFormation({
             defaultValue={f.stagiaires_par_formateur ?? ""} className={champ} />
         </label>
 
-        <fieldset className="space-y-4 rounded border p-4">
+        <fieldset className="space-y-4 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
           <legend className="px-1 text-sm font-medium">Formation continue</legend>
           <label className="block">
             <span className="text-sm">Ce diplôme doit être renouvelé tous les… (mois, vide si jamais)</span>
@@ -119,7 +119,7 @@ export default async function ModifierFormation({
           <input name="actif" type="checkbox" defaultChecked={f.actif} />
           <span className="text-sm">Formation active</span>
         </label>
-        <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
+        <button type="submit" className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
           Enregistrer
         </button>
       </form>

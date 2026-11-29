@@ -183,18 +183,18 @@ export default async function FicheSession({
     redirect(`/sessions/${id}`);
   }
 
-  const champ = "w-full rounded border px-3 py-2";
+  const champ = "w-full rounded-[10px] border px-3 py-2 border-[#d6dde9]";
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <Link href="/sessions" className="text-sm underline">← Sessions</Link>
+    <main className="max-w-3xl p-6 lg:p-8">
+      <Link href="/sessions" className="text-sm font-semibold no-underline hover:underline">← Sessions</Link>
 
       <div className="mt-4 flex items-start justify-between gap-4">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">
           {tf?.code} — {dateFr(debut)}{fin !== debut && ` → ${dateFr(fin)}`}
         </h1>
         {gestionnaire && (
-          <Link href={`/sessions/${id}/modifier`} className="shrink-0 rounded border px-3 py-1 text-sm">
+          <Link href={`/sessions/${id}/modifier`} className="shrink-0 rounded-lg border px-3 py-1 text-sm border-[#d6dde9]">
             Modifier
           </Link>
         )}
@@ -207,18 +207,18 @@ export default async function FicheSession({
       {s.notes && <p className="mt-2 whitespace-pre-line text-sm">{s.notes}</p>}
 
       {erreur && MESSAGES[erreur] && (
-        <p className="mt-4 rounded border border-red-600 p-3 text-sm text-red-600">
+        <p className="mt-4 rounded-[10px] border border-red-600 p-3 text-sm text-red-600">
           {MESSAGES[erreur]}
         </p>
       )}
       {gestionnaire && depasse && (
-        <p className="mt-4 rounded border border-red-600 p-3 text-sm text-red-600">
+        <p className="mt-4 rounded-[10px] border border-red-600 p-3 text-sm text-red-600">
           Attention : {inscrits.length} inscrits pour {places} places. Ajoute un formateur ou
           désinscris des stagiaires.
         </p>
       )}
       {gestionnaire && places == null && (
-        <p className="mt-4 rounded border p-3 text-sm">
+        <p className="mt-4 rounded-[14px] border p-3 text-sm border-[#e3e8f1] bg-white">
           Le ratio stagiaires par formateur n'est pas renseigné pour {tf?.code} dans le catalogue :
           les places ne peuvent pas être calculées.
         </p>
@@ -228,12 +228,12 @@ export default async function FicheSession({
       {gestionnaire ? (
         <form action={changerStatut} className="mt-6 flex items-center gap-2">
           <span className="text-sm">Statut :</span>
-          <select name="statut" defaultValue={s.statut} className="rounded border px-3 py-2">
+          <select name="statut" defaultValue={s.statut} className="rounded-[10px] border px-3 py-2 border-[#d6dde9]">
             {Object.entries(STATUTS).map(([valeur, libelle]) => (
               <option key={valeur} value={valeur}>{libelle}</option>
             ))}
           </select>
-          <button className="rounded border px-4 py-2">Changer</button>
+          <button className="rounded-[10px] border px-4 py-2 border-[#d6dde9]">Changer</button>
         </form>
       ) : (
         <p className="mt-6 text-sm"><strong>Statut :</strong> {STATUTS[s.statut]}</p>
@@ -242,31 +242,31 @@ export default async function FicheSession({
       {/* Pendant la formation */}
       {peutSaisir === true && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href={`/sessions/${id}/appel`} className="rounded bg-blue-700 px-4 py-2 text-white">
+          <Link href={`/sessions/${id}/appel`} className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
             Faire l'appel
           </Link>
-          <Link href={`/sessions/${id}/grille`} className="rounded border px-4 py-2">
+          <Link href={`/sessions/${id}/grille`} className="rounded-[10px] border px-4 py-2 border-[#d6dde9]">
             Suivi pédagogique
           </Link>
-          <Link href={`/sessions/${id}/cas-concrets`} className="rounded border px-4 py-2">
+          <Link href={`/sessions/${id}/cas-concrets`} className="rounded-[10px] border px-4 py-2 border-[#d6dde9]">
             Cas concrets
           </Link>
         </div>
       )}
 
       {/* Documents */}
-      <div className="mt-4 rounded-lg border p-3">
+      <div className="mt-4 rounded-[14px] border p-3 border-[#e3e8f1] bg-white">
         <p className="mb-2 text-sm font-medium">Documents</p>
         <div className="flex flex-wrap gap-2 text-sm">
-          <Link href={`/sessions/${id}/convocations`} className="rounded border px-3 py-1">Convocations</Link>
-          <Link href={`/sessions/${id}/emargement`} className="rounded border px-3 py-1">Feuille d'émargement</Link>
-          <Link href={`/sessions/${id}/proces-verbal`} className="rounded border px-3 py-1">Procès-verbal</Link>
+          <Link href={`/sessions/${id}/convocations`} className="rounded-lg border px-3 py-1 border-[#d6dde9]">Convocations</Link>
+          <Link href={`/sessions/${id}/emargement`} className="rounded-lg border px-3 py-1 border-[#d6dde9]">Feuille d'émargement</Link>
+          <Link href={`/sessions/${id}/proces-verbal`} className="rounded-lg border px-3 py-1 border-[#d6dde9]">Procès-verbal</Link>
         </div>
       </div>
 
       {/* Formateurs */}
-      <h2 className="mb-2 mt-10 text-xl font-semibold">Formateurs ({affectations?.length ?? 0})</h2>
-      <ul className="mb-4 divide-y rounded border">
+      <h2 className="mb-2 mt-10 font-titre text-[21px] font-bold text-[#1a2e5c]">Formateurs ({affectations?.length ?? 0})</h2>
+      <ul className="mb-4 divide-y rounded-[14px] border border-[#e3e8f1] bg-white">
         {(affectations ?? []).map((a: any) => (
           <li key={a.id} className="flex items-center justify-between p-2 text-sm">
             <span>
@@ -287,18 +287,18 @@ export default async function FicheSession({
       {gestionnaire &&
         (formateursPossibles.length > 0 ? (
           <form action={ajouterFormateur} className="flex flex-wrap gap-2">
-            <select name="personne_id" required className="flex-1 rounded border px-3 py-2">
+            <select name="personne_id" required className="flex-1 rounded-[10px] border px-3 py-2 border-[#d6dde9]">
               {formateursPossibles.map((h: any) => (
                 <option key={h.personne_id} value={h.personne_id}>
                   {h.personnes?.nom} {h.personnes?.prenom}
                 </option>
               ))}
             </select>
-            <select name="role" className="rounded border px-3 py-2">
+            <select name="role" className="rounded-[10px] border px-3 py-2 border-[#d6dde9]">
               <option value="formateur">Formateur</option>
               <option value="referent">Référent</option>
             </select>
-            <button className="rounded border px-4 py-2">Affecter</button>
+            <button className="rounded-[10px] border px-4 py-2 border-[#d6dde9]">Affecter</button>
           </form>
         ) : (
           <p className="text-sm opacity-70">
@@ -307,10 +307,10 @@ export default async function FicheSession({
         ))}
 
       {/* Stagiaires */}
-      <h2 className="mb-2 mt-10 text-xl font-semibold">
+      <h2 className="mb-2 mt-10 font-titre text-[21px] font-bold text-[#1a2e5c]">
         Stagiaires ({inscrits.length} / {places ?? "?"})
       </h2>
-      <ul className="mb-4 divide-y rounded border">
+      <ul className="mb-4 divide-y rounded-[14px] border border-[#e3e8f1] bg-white">
         {(inscriptions ?? [])
           .filter((i: any) => gestionnaire || i.statut === "inscrit")
           .map((i: any) => (
@@ -337,7 +337,7 @@ export default async function FicheSession({
               <option key={p.id} value={p.id}>{p.nom} {p.prenom}</option>
             ))}
           </select>
-          <button className="rounded bg-blue-700 px-4 py-2 text-white">Inscrire</button>
+          <button className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">Inscrire</button>
         </form>
       )}
     </main>

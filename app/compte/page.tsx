@@ -43,12 +43,11 @@ export default async function MonCompte({
   }
 
   const infoMessage = message ? MESSAGES[message] : undefined;
-  const champ = "w-full rounded border px-3 py-2";
+  const champ = "w-full rounded-[10px] border px-3 py-2 border-[#d6dde9]";
 
   return (
-    <main className="mx-auto max-w-lg p-6">
-      <Link href="/" className="text-sm underline">← Accueil</Link>
-      <h1 className="my-4 text-2xl font-semibold">Mon compte</h1>
+    <main className="max-w-lg p-6 lg:p-8">
+      <h1 className="my-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Mon compte</h1>
 
       <p className="text-sm"><strong>E-mail :</strong> {user?.email}</p>
       <p className="text-sm"><strong>Rôle :</strong> {profil ? ROLES[profil.role] : "Aucun accès"}</p>
@@ -64,7 +63,7 @@ export default async function MonCompte({
         </p>
       )}
 
-      <form action={changerMotDePasse} className="mt-6 space-y-3 rounded-lg border p-4">
+      <form action={changerMotDePasse} className="mt-6 space-y-3 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
         <p className="font-medium">Changer mon mot de passe</p>
         <label className="block">
           <span className="text-sm">Nouveau mot de passe (10 caractères minimum)</span>
@@ -74,7 +73,7 @@ export default async function MonCompte({
           <span className="text-sm">Confirmation</span>
           <input name="confirmation" type="password" minLength={10} required className={champ} />
         </label>
-        <button className="rounded bg-blue-700 px-4 py-2 text-white">Changer</button>
+        <button className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">Changer</button>
       </form>
     </main>
   );

@@ -32,12 +32,12 @@ export default async function NouvellePersonne({
     redirect("/personnes");
   }
 
-  const champ = "w-full rounded border px-3 py-2";
+  const champ = "w-full rounded-[10px] border px-3 py-2 border-[#d6dde9]";
 
   return (
-    <main className="mx-auto max-w-lg p-6">
-      <Link href="/personnes" className="text-sm underline">← Personnes</Link>
-      <h1 className="my-4 text-2xl font-semibold">Nouvelle personne</h1>
+    <main className="max-w-lg p-6 lg:p-8">
+      <Link href="/personnes" className="text-sm font-semibold no-underline hover:underline">← Personnes</Link>
+      <h1 className="my-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Nouvelle personne</h1>
 
       {erreur === "doublon" && (
         <p className="mb-4 text-sm text-red-600">
@@ -68,7 +68,7 @@ export default async function NouvellePersonne({
           <span className="text-sm">Téléphone</span>
           <input name="telephone" type="tel" className={champ} />
         </label>
-        <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
+        <button type="submit" className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
           Ajouter
         </button>
       </form>

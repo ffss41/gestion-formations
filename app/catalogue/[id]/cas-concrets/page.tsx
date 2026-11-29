@@ -130,8 +130,8 @@ export default async function CasConcrets({
 
   if (!versionAffichee) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
-        <Link href={`/catalogue/${id}`} className="text-sm underline">← {f.code}</Link>
+      <main className="max-w-4xl p-6 lg:p-8">
+        <Link href={`/catalogue/${id}`} className="text-sm font-semibold no-underline hover:underline">← {f.code}</Link>
         <p className="mt-4 text-sm">Aucune version de référentiel pour cette formation.</p>
       </main>
     );
@@ -314,17 +314,17 @@ export default async function CasConcrets({
       </span>
     );
 
-  const champ = "w-full rounded border px-3 py-2 text-sm";
+  const champ = "w-full rounded-[10px] border px-3 py-2 text-sm border-[#d6dde9]";
   const exempleStructure = "Assurer la sécurité\n- Baliser la zone\n- Écarter les témoins\nRéaliser le bilan\n- Bilan circonstanciel";
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <Link href={`/catalogue/${id}`} className="text-sm underline">← {f.code}</Link>
-      <h1 className="mt-4 text-2xl font-semibold">Cas concrets — {f.code}</h1>
+    <main className="max-w-4xl p-6 lg:p-8">
+      <Link href={`/catalogue/${id}`} className="text-sm font-semibold no-underline hover:underline">← {f.code}</Link>
+      <h1 className="mt-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Cas concrets — {f.code}</h1>
       <p className="mb-4 text-sm opacity-70">{f.libelle}</p>
 
       {erreur && MESSAGES[erreur] && (
-        <p className="mb-4 rounded border border-red-600 p-3 text-sm text-red-600">{MESSAGES[erreur]}</p>
+        <p className="mb-4 rounded-[10px] border border-red-600 p-3 text-sm text-red-600">{MESSAGES[erreur]}</p>
       )}
 
       {/* ----- Versions ----- */}
@@ -333,7 +333,7 @@ export default async function CasConcrets({
           <Link
             key={v.id}
             href={`${base}?version=${v.id}`}
-            className={`rounded px-3 py-1 text-sm ${v.id === versionId ? "bg-blue-700 text-white" : "border"}`}
+            className={`rounded-full px-3 py-1 text-sm font-semibold ${v.id === versionId ? "bg-blue-700 text-white" : "border border-[#d6dde9] bg-white text-[#243e79]"}`}
           >
             {v.libelle}
             {v.actif && " · active"}
@@ -351,7 +351,7 @@ export default async function CasConcrets({
       {/* ----- Liste des cas ----- */}
       <div className="space-y-4">
         {cas.map((c) => (
-          <section key={c.id} className="rounded-lg border p-4">
+          <section key={c.id} className="rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
             <div className="flex items-start gap-2">
               <div className="flex-1">
                 <h2 className="text-lg font-semibold">Cas concret n°{c.numero} : {c.titre}</h2>
@@ -382,7 +382,7 @@ export default async function CasConcrets({
                       <form action={ajouterSousObjectifs} className="mt-2 space-y-2">
                         <input type="hidden" name="objectif_id" value={o.id} />
                         <textarea name="sous" rows={3} placeholder={"Sous-objectif 1\nSous-objectif 2"} className={champ} />
-                        <button className="rounded bg-blue-700 px-3 py-1 text-xs text-white">Ajouter</button>
+                        <button className="rounded-lg bg-blue-700 px-3 py-1 text-xs text-white font-semibold">Ajouter</button>
                       </form>
                     </details>
                   )}
@@ -399,7 +399,7 @@ export default async function CasConcrets({
                     <input type="hidden" name="cas_id" value={c.id} />
                     <textarea name="objectifs" rows={5} placeholder={exempleStructure} className={champ} />
                     <p className="text-xs opacity-70">Un objectif par ligne, ses sous-objectifs dessous précédés d'un tiret.</p>
-                    <button className="rounded bg-blue-700 px-3 py-1 text-sm text-white">Ajouter</button>
+                    <button className="rounded-lg bg-blue-700 px-3 py-1 text-sm text-white font-semibold">Ajouter</button>
                   </form>
                 </details>
 
@@ -409,11 +409,11 @@ export default async function CasConcrets({
                     <input type="hidden" name="cas_id" value={c.id} />
                     <div className="flex gap-2">
                       <input name="numero" type="number" min="1" required defaultValue={c.numero}
-                        className="w-20 rounded border px-2 py-1 text-sm" />
+                        className="w-20 rounded-lg border px-2 py-1 text-sm border-[#d6dde9]" />
                       <input name="titre" required defaultValue={c.titre} className={champ} />
                     </div>
                     <textarea name="description" rows={3} defaultValue={c.description ?? ""} className={champ} />
-                    <button className="rounded border px-3 py-1 text-sm">Enregistrer</button>
+                    <button className="rounded-lg border px-3 py-1 text-sm border-[#d6dde9]">Enregistrer</button>
                   </form>
                   <form action={supprimerCas} className="mt-2">
                     <input type="hidden" name="cas_id" value={c.id} />
@@ -429,13 +429,13 @@ export default async function CasConcrets({
 
       {/* ----- Nouveau cas ----- */}
       {!verrouillee && (
-        <form action={creerCas} className="mt-6 space-y-3 rounded-lg border p-4">
+        <form action={creerCas} className="mt-6 space-y-3 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
           <p className="font-medium">Nouveau cas concret</p>
           <div className="flex gap-2">
             <label className="block">
               <span className="text-xs">Numéro</span>
               <input name="numero" type="number" min="1" required defaultValue={numeroSuivant}
-                className="block w-20 rounded border px-2 py-2 text-sm" />
+                className="block w-20 rounded-lg border px-2 py-2 text-sm border-[#d6dde9]" />
             </label>
             <label className="block flex-1">
               <span className="text-xs">Titre</span>
@@ -451,7 +451,7 @@ export default async function CasConcrets({
             <textarea name="objectifs" rows={7} placeholder={exempleStructure} className={champ} />
             <span className="text-xs opacity-70">Un objectif par ligne, ses sous-objectifs dessous précédés d'un tiret.</span>
           </label>
-          <button className="rounded bg-blue-700 px-4 py-2 text-white">Créer le cas concret</button>
+          <button className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">Créer le cas concret</button>
         </form>
       )}
     </main>

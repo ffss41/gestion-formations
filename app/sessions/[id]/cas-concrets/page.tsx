@@ -65,14 +65,14 @@ export default async function CasConcretsSession({
   }
 
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
+    <main className="max-w-6xl p-6 lg:p-8">
+      <Link href={`/sessions/${id}`} className="text-sm font-semibold no-underline hover:underline">← Session</Link>
       <div className="my-4 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">
           Cas concrets — {(s as any).types_formation?.code}
         </h1>
         {cas.length > 0 && (
-          <Link href={`/sessions/${id}/cas-concrets/nouveau`} className="rounded bg-blue-700 px-4 py-2 text-white">
+          <Link href={`/sessions/${id}/cas-concrets/nouveau`} className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
             + Nouveau passage
           </Link>
         )}
@@ -89,7 +89,7 @@ export default async function CasConcretsSession({
           <p className="mb-2 text-xs opacity-70">
             ✓ objectif atteint · ✗ non atteint · … décision non prise · case vide : pas encore passé
           </p>
-          <div className="mb-8 overflow-x-auto rounded border">
+          <div className="mb-8 overflow-x-auto rounded-[14px] border border-[#e3e8f1] bg-white">
             <table className="border-collapse text-sm">
               <thead>
                 <tr className="border-b">

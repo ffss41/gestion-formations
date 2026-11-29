@@ -95,7 +95,7 @@ export default function PdfEmargement(props: Props) {
   return (
     <button
       onClick={generer}
-      className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white print:hidden"
+      className="rounded-[10px] bg-blue-700 px-4 py-2 text-sm font-semibold text-white print:hidden"
     >
       Télécharger le PDF
     </button>
