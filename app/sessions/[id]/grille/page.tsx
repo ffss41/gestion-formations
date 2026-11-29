@@ -109,7 +109,7 @@ export default async function Grille({
   );
 
   const styleOnglet = (actif: boolean) =>
-    `shrink-0 rounded px-3 py-2 text-sm ${actif ? "bg-blue-700 text-white" : "border"}`;
+    `shrink-0 rounded-full px-3 py-2 text-sm font-semibold ${actif ? "bg-blue-700 text-white" : "border border-[#d6dde9] bg-white text-[#243e79]"}`;
 
   const colonneNom = "sticky left-0 z-10 whitespace-nowrap bg-[var(--background)] p-2 text-left";
 
@@ -130,15 +130,15 @@ export default async function Grille({
     );
 
   const boutonEnregistrer = (
-    <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
+    <button type="submit" className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
       Enregistrer
     </button>
   );
 
   return (
     <main className="p-6">
-      <Link href={`/sessions/${id}`} className="text-sm underline">← Session</Link>
-      <h1 className="mt-4 text-2xl font-semibold">
+      <Link href={`/sessions/${id}`} className="text-sm font-semibold no-underline hover:underline">← Session</Link>
+      <h1 className="mt-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">
         Suivi pédagogique — {(s as any).types_formation?.code}
       </h1>
       <p className="mb-4 text-sm opacity-70">
@@ -179,7 +179,7 @@ export default async function Grille({
               <p className="mb-2 text-sm opacity-70">
                 Clique sur un nom pour ouvrir la fiche du stagiaire : commentaires et décision finale.
               </p>
-              <div className="overflow-x-auto rounded border">
+              <div className="overflow-x-auto rounded-[14px] border border-[#e3e8f1] bg-white">
                 <table className="border-collapse text-sm">
                   <thead>
                     <tr className="border-b">
@@ -199,7 +199,7 @@ export default async function Grille({
                       const nbAcquis = statuts.filter((st) => st === "acquis").length;
                       return (
                         <tr key={i.id} className="border-b">
-                          <td className={`${colonneNom} font-medium`}>{lienStagiaire(i)}</td>
+                          <td className={` ${colonneNom} font-medium`}>{lienStagiaire(i)}</td>
                           {statuts.map((st, index) => (
                             <td key={chapitres[index].id} className="p-2">{badge(st)}</td>
                           ))}
@@ -218,7 +218,7 @@ export default async function Grille({
             /* ----- Grille d'un chapitre ----- */
             <form action={enregistrer} className="space-y-4">
               {boutonEnregistrer}
-              <div className="overflow-x-auto rounded border">
+              <div className="overflow-x-auto rounded-[14px] border border-[#e3e8f1] bg-white">
                 <table className="border-collapse text-sm">
                   <thead>
                     <tr className="border-b">
@@ -250,7 +250,7 @@ export default async function Grille({
                       const statutObjectif = statutDe(i.id);
                       return (
                         <tr key={i.id} className="border-b">
-                          <td className={`${colonneNom} font-medium`}>{lienStagiaire(i)}</td>
+                          <td className={` ${colonneNom} font-medium`}>{lienStagiaire(i)}</td>
                           {chapitreActif.competences.map((co) => (
                             <Fragment key={co.id}>
                               {co.objectifs.map((ob, index) => {
@@ -261,7 +261,7 @@ export default async function Grille({
                                       name={`eval__${i.id}__${ob.id}`}
                                       defaultValue={statut}
                                       title={`Objectif ${ob.numero} : ${ob.libelle}`}
-                                      className={`w-28 rounded border px-1 py-1 text-xs ${COULEURS[statut]}`}
+                                      className={`w-28 rounded-lg border px-1 py-1 text-xs border-[#d6dde9] ${COULEURS[statut]}`}
                                     >
                                       {Object.entries(STATUTS_EVAL).map(([valeur, libelle]) => (
                                         <option key={valeur} value={valeur}>{libelle}</option>
@@ -285,7 +285,7 @@ export default async function Grille({
               {boutonEnregistrer}
 
               {/* Légende */}
-              <div className="rounded border p-4 text-sm">
+              <div className="rounded-[14px] border p-4 text-sm border-[#e3e8f1] bg-white">
                 <p className="mb-2 font-medium uppercase">{chapitreActif.libelle}</p>
                 {chapitreActif.competences.map((co) => (
                   <div key={co.id} className="mb-2">

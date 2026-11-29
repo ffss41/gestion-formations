@@ -92,7 +92,7 @@ export default async function NouveauPassage({
     redirect(`/sessions/${id}/cas-concrets/${passage!.id}`);
   }
 
-  const champ = "w-full rounded border px-3 py-2";
+  const champ = "w-full rounded-[10px] border px-3 py-2 border-[#d6dde9]";
 
   const choixFormateur = (nom: string) => (
     <select name={nom} defaultValue="" className={champ}>
@@ -104,9 +104,9 @@ export default async function NouveauPassage({
   );
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href={`/sessions/${id}/cas-concrets`} className="text-sm underline">← Cas concrets</Link>
-      <h1 className="my-4 text-2xl font-semibold">Nouveau passage</h1>
+    <main className="max-w-2xl p-6 lg:p-8">
+      <Link href={`/sessions/${id}/cas-concrets`} className="text-sm font-semibold no-underline hover:underline">← Cas concrets</Link>
+      <h1 className="my-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Nouveau passage</h1>
 
       {erreur && MESSAGES[erreur] && <p className="mb-4 text-sm text-red-600">{MESSAGES[erreur]}</p>}
 
@@ -147,7 +147,7 @@ export default async function NouveauPassage({
             </label>
           ))}
         </div>
-        <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
+        <button type="submit" className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
           Créer et ouvrir la feuille
         </button>
       </form>

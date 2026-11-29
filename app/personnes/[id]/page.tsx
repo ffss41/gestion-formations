@@ -145,12 +145,12 @@ export default async function FichePersonne({
     redirect(`/personnes/${id}`);
   }
 
-  const champ = "w-full rounded border px-3 py-2";
+  const champ = "w-full rounded-[10px] border px-3 py-2 border-[#d6dde9]";
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/personnes" className="text-sm underline">← Personnes</Link>
-      <h1 className="my-4 text-2xl font-semibold">{p.nom} {p.prenom}</h1>
+    <main className="max-w-2xl p-6 lg:p-8">
+      <Link href="/personnes" className="text-sm font-semibold no-underline hover:underline">← Personnes</Link>
+      <h1 className="my-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">{p.nom} {p.prenom}</h1>
 
       {ok && <p className="mb-4 text-sm text-green-600">Modifications enregistrées.</p>}
       {erreur && MESSAGES_ERREUR[erreur] && (
@@ -181,13 +181,13 @@ export default async function FichePersonne({
           <span className="text-sm">Téléphone</span>
           <input name="telephone" type="tel" defaultValue={p.telephone ?? ""} className={champ} />
         </label>
-        <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
+        <button type="submit" className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
           Enregistrer
         </button>
       </form>
 
       {/* ----- Formations continues ----- */}
-      <h2 className="mb-2 mt-10 text-xl font-semibold">Formations continues</h2>
+      <h2 className="mb-2 mt-10 font-titre text-[21px] font-bold text-[#1a2e5c]">Formations continues</h2>
       {situations.length === 0 ? (
         <p className="text-sm opacity-70">Aucun diplôme soumis à formation continue.</p>
       ) : (
@@ -220,7 +220,7 @@ export default async function FichePersonne({
       )}
 
       {/* ----- Diplômes ----- */}
-      <h2 className="mb-2 mt-10 text-xl font-semibold">Diplômes</h2>
+      <h2 className="mb-2 mt-10 font-titre text-[21px] font-bold text-[#1a2e5c]">Diplômes</h2>
       {diplomes.length > 0 ? (
         <div className="mb-6 overflow-x-auto">
           <table className="w-full border-collapse text-sm">
@@ -257,7 +257,7 @@ export default async function FichePersonne({
         <p className="mb-6 text-sm opacity-70">Aucun diplôme enregistré.</p>
       )}
 
-      <form action={ajouterDiplome} className="space-y-3 rounded-lg border p-4">
+      <form action={ajouterDiplome} className="space-y-3 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
         <p className="font-medium">Ajouter un diplôme obtenu hors du logiciel</p>
         <select name="type_formation_id" required className={champ}>
           {formationsActives.map((f: any) => (
@@ -269,11 +269,11 @@ export default async function FichePersonne({
           <input name="date_obtention" type="date" required max={jour} className={champ} />
         </label>
         <p className="text-xs opacity-70">L'échéance est calculée automatiquement à partir du catalogue.</p>
-        <button type="submit" className="rounded border px-4 py-2">Ajouter</button>
+        <button type="submit" className="rounded-[10px] border px-4 py-2 border-[#d6dde9]">Ajouter</button>
       </form>
 
       {/* ----- Habilitations ----- */}
-      <h2 className="mb-2 mt-10 text-xl font-semibold">Habilitations de formateur</h2>
+      <h2 className="mb-2 mt-10 font-titre text-[21px] font-bold text-[#1a2e5c]">Habilitations de formateur</h2>
 
       {habilitations && habilitations.length > 0 ? (
         <div className="mb-6 overflow-x-auto">
@@ -312,7 +312,7 @@ export default async function FichePersonne({
         <p className="mb-6 text-sm opacity-70">Aucune habilitation : cette personne n'est pas formateur.</p>
       )}
 
-      <form action={ajouterHabilitation} className="space-y-3 rounded-lg border p-4">
+      <form action={ajouterHabilitation} className="space-y-3 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
         <p className="font-medium">Ajouter une habilitation</p>
         <select name="type_formation_id" required className={champ}>
           {formationsActives.map((f: any) => (
@@ -329,7 +329,7 @@ export default async function FichePersonne({
             <input name="date_validite" type="date" className={champ} />
           </label>
         </div>
-        <button type="submit" className="rounded border px-4 py-2">Ajouter</button>
+        <button type="submit" className="rounded-[10px] border px-4 py-2 border-[#d6dde9]">Ajouter</button>
       </form>
     </main>
   );

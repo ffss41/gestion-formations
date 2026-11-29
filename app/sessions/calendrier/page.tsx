@@ -50,13 +50,13 @@ export default async function Calendrier({
   const aujourdhui = iso(new Date());
 
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <Link href="/sessions" className="text-sm underline">← Liste des sessions</Link>
+    <main className="max-w-6xl p-6 lg:p-8">
+      <Link href="/sessions" className="text-sm font-semibold no-underline hover:underline">← Liste des sessions</Link>
 
       <div className="my-4 flex items-center justify-between gap-4">
-        <Link href={`/sessions/calendrier?mois=${precedent}`} className="rounded border px-3 py-1">←</Link>
-        <h1 className="text-2xl font-semibold capitalize">{NOMS_MOIS[m - 1]} {annee}</h1>
-        <Link href={`/sessions/calendrier?mois=${suivant}`} className="rounded border px-3 py-1">→</Link>
+        <Link href={`/sessions/calendrier?mois=${precedent}`} className="rounded-lg border px-3 py-1 border-[#d6dde9]">←</Link>
+        <h1 className="capitalize font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">{NOMS_MOIS[m - 1]} {annee}</h1>
+        <Link href={`/sessions/calendrier?mois=${suivant}`} className="rounded-lg border px-3 py-1 border-[#d6dde9]">→</Link>
       </div>
 
       <div className="overflow-x-auto">

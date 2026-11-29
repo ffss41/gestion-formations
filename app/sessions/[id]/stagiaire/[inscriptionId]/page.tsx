@@ -253,16 +253,16 @@ export default async function FicheStagiaire({
   );
 
   const selectDecision = (valeurParDefaut?: string) => (
-    <select name="decision" defaultValue={valeurParDefaut ?? "apte"} className="rounded border px-3 py-2">
+    <select name="decision" defaultValue={valeurParDefaut ?? "apte"} className="rounded-[10px] border px-3 py-2 border-[#d6dde9]">
       <option value="apte">Apte</option>
       <option value="non_apte">Non apte</option>
     </select>
   );
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <Link href={`/sessions/${id}/grille`} className="text-sm underline">← Suivi pédagogique</Link>
-      <h1 className="mt-4 text-2xl font-semibold">
+    <main className="max-w-4xl p-6 lg:p-8">
+      <Link href={`/sessions/${id}/grille`} className="text-sm font-semibold no-underline hover:underline">← Suivi pédagogique</Link>
+      <h1 className="mt-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">
         {(ins as any).personnes?.nom} {(ins as any).personnes?.prenom}
       </h1>
       <p className="text-sm opacity-70">
@@ -279,8 +279,8 @@ export default async function FicheStagiaire({
       )}
 
       {/* ----- Décision finale ----- */}
-      <section className="mt-6 rounded-lg border p-4">
-        <h2 className="mb-3 text-xl font-semibold">Décision finale</h2>
+      <section className="mt-6 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
+        <h2 className="mb-3 font-titre text-[21px] font-bold text-[#1a2e5c]">Décision finale</h2>
 
         {!ins.decision ? (
           <p className="text-sm">Aucune décision proposée.</p>
@@ -312,7 +312,7 @@ export default async function FicheStagiaire({
         )}
 
         {(!toutAcquis || absences.length > 0) && (
-          <div className="mt-3 rounded border border-amber-500 p-3 text-sm text-amber-700">
+          <div className="mt-3 rounded-[10px] border border-amber-500 p-3 text-sm text-amber-700">
             {!toutAcquis && (
               <p>⚠ Chapitres acquis : {nbChapitresAcquis} / {chapitres.length}.</p>
             )}
@@ -325,13 +325,13 @@ export default async function FicheStagiaire({
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <form action={proposer} className="flex items-center gap-2">
               {selectDecision(ins.decision ?? undefined)}
-              <button className="rounded border px-4 py-2">
+              <button className="rounded-[10px] border px-4 py-2 border-[#d6dde9]">
                 {ins.decision ? "Changer la proposition" : "Proposer"}
               </button>
             </form>
             {gestionnaire && ins.decision && (
               <form action={valider}>
-                <button className="rounded bg-blue-700 px-4 py-2 text-white">
+                <button className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
                   Valider : {DECISIONS[ins.decision]}
                 </button>
               </form>
@@ -348,9 +348,9 @@ export default async function FicheStagiaire({
                   required
                   rows={3}
                   placeholder="Justification obligatoire"
-                  className="w-full rounded border px-3 py-2 text-sm"
+                  className="w-full rounded-[10px] border px-3 py-2 text-sm border-[#d6dde9]"
                 />
-                <button className="rounded border border-red-600 px-4 py-2 text-red-600">
+                <button className="rounded-[10px] border border-red-600 px-4 py-2 text-red-600">
                   Modifier la décision
                 </button>
               </form>
@@ -360,8 +360,8 @@ export default async function FicheStagiaire({
       </section>
 
       {/* ----- Cas concrets ----- */}
-      <section className="mt-6 rounded-lg border p-4">
-        <h2 className="mb-2 text-xl font-semibold">Cas concrets</h2>
+      <section className="mt-6 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
+        <h2 className="mb-2 font-titre text-[21px] font-bold text-[#1a2e5c]">Cas concrets</h2>
         {passagesCas.length === 0 ? (
           <p className="text-sm opacity-70">Aucun cas concret passé.</p>
         ) : (
@@ -408,8 +408,8 @@ export default async function FicheStagiaire({
       </section>
 
       {/* ----- Assiduité ----- */}
-      <section className="mt-6 rounded-lg border p-4">
-        <h2 className="mb-2 text-xl font-semibold">Assiduité</h2>
+      <section className="mt-6 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
+        <h2 className="mb-2 font-titre text-[21px] font-bold text-[#1a2e5c]">Assiduité</h2>
         <p className="text-sm">
           <span className="text-green-600">{nbPresents} demi-journée(s) présent</span> ·{" "}
           <span className="text-red-600">{absences.length} absent</span>
@@ -427,13 +427,13 @@ export default async function FicheStagiaire({
 
       {/* ----- Suivi détaillé ----- */}
       <section className="mt-6">
-        <h2 className="mb-3 text-xl font-semibold">Suivi détaillé</h2>
+        <h2 className="mb-3 font-titre text-[21px] font-bold text-[#1a2e5c]">Suivi détaillé</h2>
         {chapitres.length === 0 ? (
           <p className="text-sm opacity-70">Le référentiel de cette session est vide.</p>
         ) : (
           <form action={enregistrerSuivi} className="space-y-4">
             {chapitres.map((ch, index) => (
-              <div key={ch.id} className="rounded-lg border p-4">
+              <div key={ch.id} className="rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
                 <div className="mb-2 flex items-center gap-2">
                   <h3 className="flex-1 font-semibold uppercase">{ch.libelle}</h3>
                   {badge(statutsChapitres[index])}
@@ -453,7 +453,7 @@ export default async function FicheStagiaire({
                             <select
                               name={`statut__${ob.id}`}
                               defaultValue={statut}
-                              className={`rounded border px-1 py-1 text-xs ${COULEURS[statut]}`}
+                              className={`rounded-lg border px-1 py-1 text-xs border-[#d6dde9] ${COULEURS[statut]}`}
                             >
                               {Object.entries(STATUTS_EVAL).map(([valeur, libelle]) => (
                                 <option key={valeur} value={valeur}>{libelle}</option>
@@ -463,7 +463,7 @@ export default async function FicheStagiaire({
                               name={`commentaire__${ob.id}`}
                               defaultValue={evalMap.get(ob.id)?.commentaire ?? ""}
                               placeholder="Commentaire"
-                              className="rounded border px-2 py-1 text-xs"
+                              className="rounded-lg border px-2 py-1 text-xs border-[#d6dde9]"
                             />
                           </div>
                         );
@@ -473,7 +473,7 @@ export default async function FicheStagiaire({
                 ))}
               </div>
             ))}
-            <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
+            <button type="submit" className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
               Enregistrer le suivi
             </button>
           </form>

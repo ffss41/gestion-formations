@@ -72,7 +72,7 @@ export default function EnvoiPlan({
   return (
     <div className="flex flex-col gap-1">
       <label
-        className={`inline-flex w-fit items-center rounded-lg border px-3 py-2 text-sm font-medium ${
+        className={`inline-flex w-fit items-center rounded-[10px] border px-3 py-2 text-sm font-medium border-[#d6dde9] ${
           enCours ? "opacity-50" : "cursor-pointer hover:bg-slate-50"
         }`}
       >

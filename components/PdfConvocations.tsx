@@ -271,7 +271,7 @@ export default function PdfConvocations(props: Props) {
     <>
       <button
         onClick={ouvrir}
-        className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white print:hidden"
+        className="rounded-[10px] bg-blue-700 px-4 py-2 text-sm font-semibold text-white print:hidden"
       >
         Télécharger le PDF
       </button>
@@ -279,7 +279,7 @@ export default function PdfConvocations(props: Props) {
       {ouvert && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 print:hidden">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <h2 className="text-2xl font-semibold">Dans quelle salle a lieu la formation ?</h2>
+            <h2 className="font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Dans quelle salle a lieu la formation ?</h2>
             <p className="mb-4 text-sm text-slate-500">
               L'adresse et le plan d'accès seront ajoutés sur chaque convocation.
             </p>
@@ -289,7 +289,7 @@ export default function PdfConvocations(props: Props) {
               {props.salles.map((s) => (
                 <label
                   key={s.id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${
+                  className={`flex cursor-pointer items-start gap-3 rounded-[14px] border p-3 border-[#e3e8f1] bg-white ${
                     salleId === s.id ? "border-[#243e79] bg-[#eef2f9]" : ""
                   }`}
                 >
@@ -307,7 +307,7 @@ export default function PdfConvocations(props: Props) {
                 </label>
               ))}
               <label
-                className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${
+                className={`flex cursor-pointer items-start gap-3 rounded-[14px] border p-3 border-[#e3e8f1] bg-white ${
                   salleId === "" ? "border-[#243e79] bg-[#eef2f9]" : ""
                 }`}
               >
@@ -335,7 +335,7 @@ export default function PdfConvocations(props: Props) {
 
             {/* Aperçu de la salle choisie */}
             {salleChoisie && (
-              <div className="mt-4 rounded-lg border p-4">
+              <div className="mt-4 rounded-[14px] border p-4 border-[#e3e8f1] bg-white">
                 <p className="text-sm font-semibold text-[#243e79]">Aperçu</p>
                 <p className="whitespace-pre-line text-sm">{salleChoisie.adresse}</p>
                 {salleChoisie.indications && (
@@ -347,7 +347,7 @@ export default function PdfConvocations(props: Props) {
                   <img
                     src={salleChoisie.planUrl}
                     alt={`Plan d'accès — ${salleChoisie.nom}`}
-                    className="mt-3 max-h-64 w-full rounded-lg border object-contain"
+                    className="mt-3 max-h-64 w-full rounded-[10px] border object-contain border-[#d6dde9]"
                   />
                 ) : (
                   <p className="mt-2 text-sm text-slate-500">Cette salle n'a pas de plan d'accès.</p>
@@ -359,14 +359,14 @@ export default function PdfConvocations(props: Props) {
               <button
                 onClick={() => setOuvert(false)}
                 disabled={enCours}
-                className="rounded-lg border px-4 py-2 text-sm"
+                className="rounded-[10px] border px-4 py-2 text-sm border-[#d6dde9]"
               >
                 Annuler
               </button>
               <button
                 onClick={generer}
                 disabled={enCours}
-                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="rounded-[10px] bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {enCours ? "Génération en cours…" : "Générer les convocations"}
               </button>

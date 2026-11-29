@@ -39,12 +39,12 @@ export default async function NouvelleSession({
    redirect(`/sessions/${creee!.id}`);
   }
 
-  const champ = "w-full rounded border px-3 py-2";
+  const champ = "w-full rounded-[10px] border px-3 py-2 border-[#d6dde9]";
 
   return (
-    <main className="mx-auto max-w-lg p-6">
-      <Link href="/sessions" className="text-sm underline">← Sessions</Link>
-      <h1 className="my-4 text-2xl font-semibold">Nouvelle session</h1>
+    <main className="max-w-lg p-6 lg:p-8">
+      <Link href="/sessions" className="text-sm font-semibold no-underline hover:underline">← Sessions</Link>
+      <h1 className="my-4 font-titre text-[28px] font-bold leading-tight text-[#1a2e5c]">Nouvelle session</h1>
 
       {erreur === "dates" && (
         <p className="mb-4 text-sm text-red-600">
@@ -87,7 +87,7 @@ export default async function NouvelleSession({
           <span className="text-sm">Notes</span>
           <textarea name="notes" rows={3} className={champ} />
         </label>
-        <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">
+        <button type="submit" className="rounded-[10px] bg-blue-700 px-4 py-2 text-white font-semibold">
           Créer la session
         </button>
       </form>
