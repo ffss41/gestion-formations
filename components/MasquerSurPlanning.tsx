@@ -2,8 +2,8 @@
 
 import { usePathname } from "next/navigation";
 
-// Pages du planning : elles ont leur propre en-tête
-const PAGES_PLANNING = ["/admin", "/app", "/portail"];
+// Pages du planning et du simulateur : elles ont leur propre en-tête
+const PAGES_PLANNING = ["/admin", "/app", "/portail", "/simulateur"];
 
 export default function MasquerSurPlanning({ children }: { children: React.ReactNode }) {
   const chemin = usePathname() || "";

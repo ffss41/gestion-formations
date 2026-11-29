@@ -24,6 +24,35 @@
   --color-blue-800: #1a2e5c;
 }
 
+/* =====================================================================
+   Simulateur de commandement : couleurs « salle de commandement »
+   (bg-nuit, text-marine, border-trait, font-mono…)
+   ===================================================================== */
+@theme {
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Structure */
+  --color-nuit: #0f1e2e; /* barre de commandement */
+  --color-marine: #16324f; /* boutons et éléments principaux */
+  --color-encre: #14202e; /* texte principal */
+  --color-doux: #4a5a6a; /* texte secondaire */
+  --color-brume: #9fb3c8; /* petits libellés sur fond sombre */
+  --color-fond: #f3f5f8; /* fond de page */
+  --color-voile: #eef1f4; /* fonds légers */
+  --color-trait: #d5dce4; /* bordures */
+
+  /* Action de l'animateur */
+  --color-signal: #c2410c;
+  --color-signal-clair: #fff4ec;
+
+  /* Statuts des moyens */
+  --color-dispo: #2b8a3e;
+  --color-route: #c2410c;
+  --color-intervention: #c92a2a;
+  --color-evacuation: #6741d9;
+  --color-indispo: #5b6b7c;
+}
+
 @layer base {
   /* Bordures grises discrètes partout (au lieu de la couleur du texte) */
   *,

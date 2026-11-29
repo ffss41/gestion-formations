@@ -17,9 +17,10 @@ export default async function EnTete() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [{ data: role }, { data: accesPlanning }] = await Promise.all([
+  const [{ data: role }, { data: accesPlanning }, { data: animateur }] = await Promise.all([
     supabase.rpc("mon_role"),
     supabase.rpc("planning_est_responsable"),
+    supabase.rpc("sim_est_animateur"),
   ]);
   const gestionnaire = role === "administrateur" || role === "responsable";
 
@@ -38,6 +39,7 @@ export default async function EnTete() {
     ...(gestionnaire ? [{ href: "/salles", libelle: "Salles" }] : []),
     ...(role === "administrateur" ? [{ href: "/utilisateurs", libelle: "Utilisateurs" }] : []),
     ...(accesPlanning === true ? [{ href: "/admin/planning", libelle: "Planning DPS" }] : []),
+    ...(animateur === true ? [{ href: "/simulateur", libelle: "Simulateur" }] : []),
   ];
 
   return (
