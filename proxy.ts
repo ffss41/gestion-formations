@@ -16,12 +16,13 @@ const ECRAN_SAISIE = /^\/sessions\/([0-9a-f-]{36})\/(appel|grille|stagiaire|cas-
 // Pages accessibles sans rôle
 const PAGES_SANS_ROLE = ["/", "/compte", "/acces-refuse"];
 
-// Pages du planning : elles gèrent elles-mêmes leurs accès
-// (secouristes : code + téléphone, Traccar : identifiant du véhicule, responsables : rôles du planning)
-const PAGES_PLANNING = /^\/(admin|app|api|icone|portail)(\/|$)|^\/manifest\.webmanifest$/;
+// Pages du planning et du simulateur : elles gèrent elles-mêmes leurs accès
+// (secouristes : code + téléphone, Traccar : identifiant du véhicule, responsables : rôles du planning,
+//  stagiaires du simulateur : code d'exercice sans compte, animateurs : sim_est_animateur)
+const PAGES_AUTONOMES = /^\/(admin|app|api|icone|portail|simulateur)(\/|$)|^\/manifest\.webmanifest$/;
 
 export async function proxy(request: NextRequest) {
-  if (PAGES_PLANNING.test(request.nextUrl.pathname)) {
+  if (PAGES_AUTONOMES.test(request.nextUrl.pathname)) {
     return NextResponse.next({ request });
   }
 

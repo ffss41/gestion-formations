@@ -37,10 +37,9 @@ const OUTILS = [
   {
     titre: 'Simulateur',
     texte: 'Entraînement au commandement, du chef d’équipe au DDS',
-    lien: 'https://simulateur-ffss.vercel.app',
+    lien: '/simulateur',
     icone: '🧭',
-    public: 'Animateurs',
-    externe: true,
+    public: 'Animateurs et stagiaires',
   },
 ];
 

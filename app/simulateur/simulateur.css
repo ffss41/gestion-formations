@@ -1,0 +1,78 @@
+/* =====================================================================
+   Simulateur de commandement : apparence « salle de commandement »
+   Les couleurs (bg-nuit, text-marine, border-trait…) sont déclarées
+   dans app/globals.css. Ici, on annule dans la zone du simulateur
+   les réglages propres au logiciel des formations (cartes blanches,
+   titres bleus, bordures grises…), pour retrouver l'aspect d'origine.
+   Tout est dans @layer base : les classes Tailwind gardent le dernier mot.
+   ===================================================================== */
+
+@layer base {
+  .simulateur-zone {
+    min-height: 100vh;
+    background: var(--color-fond);
+    color: var(--color-encre);
+    font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  .simulateur-zone *,
+  .simulateur-zone ::before,
+  .simulateur-zone ::after {
+    border-color: currentColor;
+  }
+
+  .simulateur-zone main {
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+  }
+
+  .simulateur-zone h1,
+  .simulateur-zone h2 {
+    font-family: inherit;
+    font-weight: inherit;
+    color: inherit;
+  }
+
+  .simulateur-zone a,
+  .simulateur-zone a:hover {
+    color: inherit;
+  }
+
+  .simulateur-zone thead tr,
+  .simulateur-zone tbody tr:hover {
+    background: none;
+  }
+
+  .simulateur-zone th {
+    color: inherit;
+  }
+
+  .simulateur-zone input,
+  .simulateur-zone select,
+  .simulateur-zone textarea {
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .simulateur-zone input:focus,
+  .simulateur-zone select:focus,
+  .simulateur-zone textarea:focus {
+    outline: none;
+  }
+
+  .simulateur-zone button {
+    border-radius: 0;
+    transition: none;
+  }
+
+  .simulateur-zone button:hover:not(:disabled) {
+    filter: none;
+  }
+
+  /* Les chiffres gardent tous la même largeur : le chronomètre ne « danse » pas */
+  .simulateur-zone .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+}
