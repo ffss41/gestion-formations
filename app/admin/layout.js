@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
-import { accesPlanning, estAdmin } from '../../lib/comptes';
 import '../planning.css';
 import './admin.css';
 
@@ -16,8 +15,8 @@ const MENU = [
   { lien: '/admin/reglages', titre: 'Réglages' },
 ];
 
-// Visible seulement pour les administrateurs
-const MENU_ADMIN = [{ lien: '/admin/responsables', titre: 'Responsables' }];
+// Visible seulement pour les administrateurs (écran des formations, commun à tous les comptes)
+const MENU_ADMIN = [{ lien: '/utilisateurs', titre: 'Utilisateurs' }];
 
 export default function AdminLayout({ children }) {
   // chargement | deconnecte | refuse | ok
@@ -29,23 +28,22 @@ export default function AdminLayout({ children }) {
   const [enCours, setEnCours] = useState(false);
   const chemin = usePathname();
 
-  // Vérifie que la personne connectée a le rôle Responsable planning ou Administrateur
+  // Accès au planning : administrateur des formations, ou case "Accès au planning" cochée
   async function verifier(session) {
     if (!session) {
       setEtat('deconnecte');
       return;
     }
-    const { data, error } = await supabase
-      .from('planning_responsables')
-      .select('user_id, roles')
-      .eq('user_id', session.user.id)
-      .maybeSingle();
+    const [{ data: acces, error }, { data: estAdmin }] = await Promise.all([
+      supabase.rpc('planning_est_responsable'),
+      supabase.rpc('est_admin'),
+    ]);
 
-    if (error || !data || !accesPlanning(data.roles)) {
+    if (error || acces !== true) {
       setEtat('refuse');
       return;
     }
-    setAdmin(estAdmin(data.roles));
+    setAdmin(estAdmin === true);
     setEtat('ok');
   }
 
@@ -126,7 +124,10 @@ export default function AdminLayout({ children }) {
       <div className="admin-centre">
         <div className="carte-connexion">
           <h1>Accès refusé</h1>
-          <p>Ce compte n'a pas le rôle « Responsable planning ».</p>
+          <p>
+            Ce compte n'a pas accès au planning. Un administrateur peut cocher « Accès au planning »
+            dans l'écran Utilisateurs.
+          </p>
           <button className="bouton rouge" onClick={deconnexion}>
             Se déconnecter
           </button>
@@ -152,6 +153,7 @@ export default function AdminLayout({ children }) {
                 {m.titre}
               </a>
             ))}
+            <a href="/">Formations ↗</a>
           </nav>
 
           <button className="bouton-deconnexion" onClick={deconnexion}>
